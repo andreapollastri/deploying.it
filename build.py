@@ -41,6 +41,14 @@ nav=f'<header><nav class="wrap">{brand}<div class="links" id="links"><a href="/#
 footer=f'<footer><div class="wrap">{brand}<span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer>'
 links=''.join(f'<a href="/{t[0]}/">{icon(i)}{t[1]}</a>' for i,t in enumerate(tools))
 from html import escape
+# The projects of the family, above the footer: family.js turns the list into a carousel.
+family=json.loads(Path('family.json').read_text())
+family_items=''.join(f"""<li><a href="{p['url']}" data-id="{p['id']}"{' aria-current="page"' if p['id']=='deploying' else ''} style="--fam:{p['color']};--tile:{p['tile']}"><img src="/family/{p['id']}.svg" alt="" width="30" height="30" loading="lazy"><span>{escape(p['name'])}</span> <small>{escape(p['tagline'])}</small></a></li>
+""" for p in family)
+family_band=f"""<section class="family" data-family aria-labelledby="family-title"><div class="wrap">
+<div class="family-head"><div><div class="tag">The family · {len(family)} projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
+<ul class="family-list">
+{family_items}</ul></div></section>"""
 from content import GUIDES, STACKS
 
 base = 'https://deploying.it/'
@@ -140,7 +148,8 @@ def page(slug,title,desc,body,kind='home',index=None):
 <script type="application/ld+json">{json.dumps(data,indent=2)}</script>
 {scripts}
 <script defer src="/nav.js"></script>
-</head><body>{nav}<main>{body}</main>{footer}</body></html>''')
+<script defer src="/family.js"></script>
+</head><body>{nav}<main>{body}</main>{family_band}{footer}</body></html>''')
 
 def guide_link(g):
     return f'<a href="/guides/{g["slug"]}/">{escape(g["title"])}</a>'

@@ -10,7 +10,7 @@ Static deployment tools for developers. No server-side code, accounts, API keys 
 
 Serve this directory at the origin root with directory indexes enabled. For local development run `python3 -m http.server 8080` and visit http://localhost:8080/. Use HTTPS for clipboard access when hosting.
 
-Edit shared page content in `build.py` and run `python3 build.py` to refresh the committed HTML and sitemap. Runtime logic lives in `tools.js`. ZIP creation uses vendored JSZip 3.10.1. Fonts and images are local. Only checklist progress persists in local storage.
+Edit shared page content in `build.py` and run `python3 build.py` to refresh the committed HTML and sitemap. Runtime logic lives in `tools.js`. The projects of the carousel above the footer are in `family.json`, their logos in `family/`. ZIP creation uses vendored JSZip 3.10.1. Fonts and images are local. Only checklist progress persists in local storage.
 
 Generated files are starting points. Check project requirements, test the output in staging and review permissions before deployment. No workflow runs just by using this website.
 
