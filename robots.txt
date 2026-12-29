@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://deploying.it/sitemap.xml
