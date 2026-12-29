@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Local PHP to Your Production Server | Deploying.it</title>
+<meta name="description" content="Compare PHP versions, extensions and lockfiles before a Laravel release. Reproduce the production runtime locally and verify what runs on the server.">
+<link rel="canonical" href="https://deploying.it/guides/local-php/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/local-php/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Match Local PHP to Your Production Server">
+<meta property="og:description" content="Compare PHP versions, extensions and lockfiles before a Laravel release. Reproduce the production runtime locally and verify what runs on the server.">
+<meta property="og:image" content="https://deploying.it/share/local-php.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Match Local PHP to Your Production Server. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Match Local PHP to Your Production Server">
+<meta name="twitter:description" content="Compare PHP versions, extensions and lockfiles before a Laravel release. Reproduce the production runtime locally and verify what runs on the server.">
+<meta name="twitter:image" content="https://deploying.it/share/local-php.png">
+<meta name="twitter:image:alt" content="Deploying.it — Match Local PHP to Your Production Server. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/local-php/#page",
+      "url": "https://deploying.it/guides/local-php/",
+      "name": "Match Local PHP to Your Production Server",
+      "description": "Compare PHP versions, extensions and lockfiles before a Laravel release. Reproduce the production runtime locally and verify what runs on the server.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/local-php.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/local-php/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/local-php/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/local-php/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://deploying.it/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Match Local PHP to Your Production Server",
+          "item": "https://deploying.it/guides/local-php/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/local-php/#main",
+      "url": "https://deploying.it/guides/local-php/",
+      "name": "Match Local PHP to Your Production Server",
+      "description": "Compare PHP versions, extensions and lockfiles before a Laravel release. Reproduce the production runtime locally and verify what runs on the server.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/local-php.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/local-php/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Match Local PHP to Your Production Server",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+<script defer src="/family.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Planning &amp; CI</div>
+<h1>Match Local PHP to Your Production Server</h1>
+<p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
+<p>A project passes on a laptop but fails during Composer install on the server. Before changing dependencies, compare the two runtimes that actually execute the application.</p><div class="contents"><strong>On this page</strong><a href="#capture-a-baseline">Capture a baseline</a><a href="#reproduce-the-web-request">Reproduce the web request</a><a href="#check-each-execution-context">Check each execution context</a></div>
+<h2 id="capture-a-baseline">Capture a baseline</h2><p>Run these commands in the repository on your development machine and in a disposable build using the target version. Save the output with the release notes.</p><pre tabindex="0"><code>php -v
+php --ini
+php -m | sort
+composer check-platform-reqs --lock --no-dev</code></pre><p>The last command checks the real runtime against production dependencies. If you see a missing driver, identify which package requires it. Changing the version declared in composer.json cannot install an extension.</p><h2 id="reproduce-the-web-request">Reproduce the web request</h2><p>Use <a href="https://desktop.cipi.sh/">Cipi Desktop</a> to give this project its own PHP and Node versions, a .test hostname and HTTPS. Visit a route that exercises the affected dependency. For a database driver, load a page backed by a real query. For image processing, use a small fixture of the format that failed.</p><h2 id="check-each-execution-context">Check each execution context</h2><p>On <a href="https://cipi.sh/">Cipi</a>, compare the app’s selected PHP version with the CLI used by scheduled tasks. A worker started before a change can still use the old runtime. Restart it through the app’s process manager, dispatch a known job and check the result. Keep diagnostic output private.</p>
+<a class="primary" href="/github-actions-generator/#php-matrix">Run the three-version PHP matrix</a>
+<aside><h2>Related guides</h2><a href="/guides/laravel-checkpoint/">Make Checkpoint a Laravel CI Requirement</a><a href="/guides/git-release-branch/">Promote a Reviewed Git Commit to Production</a><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/">All deployment guides</a></aside></article></main><section class="family" data-family aria-labelledby="family-title"><div class="wrap">
+<div class="family-head"><div><div class="tag">The family · 18 projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
+<ul class="family-list">
+<li><a href="https://cipi.sh/" data-id="cipi" style="--fam:#5b6b52;--tile:#F2F4F1"><img src="/family/cipi.svg" alt="" width="30" height="30" loading="lazy"><span>Cipi</span> <small>The self-hosted deploy platform for Laravel and PHP</small></a></li>
+<li><a href="https://desktop.cipi.sh/" data-id="desktop" style="--fam:#84cc16;--tile:#0d1310"><img src="/family/desktop.svg" alt="" width="30" height="30" loading="lazy"><span>Cipi Desktop</span> <small>Local PHP development on .test, for macOS and Linux</small></a></li>
+<li><a href="https://larapilot.web.ap.it/" data-id="larapilot" style="--fam:#fde047;--tile:#0a0a0a"><img src="/family/larapilot.svg" alt="" width="30" height="30" loading="lazy"><span>Larapilot</span> <small>Spec-driven AI development for Laravel</small></a></li>
+<li><a href="https://partitura.web.ap.it/" data-id="partitura" style="--fam:#8fd3ff;--tile:#0a0a0a"><img src="/family/partitura.svg" alt="" width="30" height="30" loading="lazy"><span>Partitura</span> <small>Spec-driven AI development for Symfony</small></a></li>
+<li><a href="https://studio.web.ap.it/" data-id="studio" style="--fam:#a3e635;--tile:#111a08"><img src="/family/studio.svg" alt="" width="30" height="30" loading="lazy"><span>Studio</span> <small>Your whole studio on one server</small></a></li>
+<li><a href="https://hub.web.ap.it/" data-id="hub" style="--fam:#818cf8;--tile:#12122b"><img src="/family/hub.svg" alt="" width="30" height="30" loading="lazy"><span>Hub</span> <small>A private Git platform for PHP teams</small></a></li>
+<li><a href="https://johnny.web.ap.it/" data-id="johnny" style="--fam:#fb923c;--tile:#12151c"><img src="/family/johnny.svg" alt="" width="30" height="30" loading="lazy"><span>Johnny</span> <small>S3-compatible storage on your own VPS</small></a></li>
+<li><a href="https://mario.web.ap.it/" data-id="mario" style="--fam:#f87171;--tile:#1a1012"><img src="/family/mario.svg" alt="" width="30" height="30" loading="lazy"><span>Mario</span> <small>Your own MariaDB server, with a panel and an API</small></a></li>
+<li><a href="https://checkin.web.ap.it/" data-id="checkin" style="--fam:#ec4899;--tile:#1f0a16"><img src="/family/checkin.svg" alt="" width="30" height="30" loading="lazy"><span>Checkin</span> <small>One account and single sign-on for every app</small></a></li>
+<li><a href="https://checkpoint.web.ap.it/" data-id="checkpoint" style="--fam:#c41e3a;--tile:#ffffff"><img src="/family/checkpoint.svg" alt="" width="30" height="30" loading="lazy"><span>Checkpoint</span> <small>A Laravel security scanner in one Artisan command</small></a></li>
+<li><a href="https://hackly.web.ap.it/" data-id="hackly" style="--fam:#d946ef;--tile:#151820"><img src="/family/hackly.svg" alt="" width="30" height="30" loading="lazy"><span>Hackly</span> <small>Scan your domains and code, triage, prove it</small></a></li>
+<li><a href="https://boogle.web.ap.it/" data-id="boogle" style="--fam:#8b5cf6;--tile:#0a0a0a"><img src="/family/boogle.svg" alt="" width="30" height="30" loading="lazy"><span>Boogle</span> <small>Exceptions and uptime of your Laravel apps</small></a></li>
+<li><a href="https://conn.web.ap.it/" data-id="conn" style="--fam:#2dd4a0;--tile:#0b1f1c"><img src="/family/conn.svg" alt="" width="30" height="30" loading="lazy"><span>Conn</span> <small>SSH connections by alias, from one Bash script</small></a></li>
+<li><a href="https://indiestats.web.ap.it/" data-id="indiestats" style="--fam:#2dd4bf;--tile:#0c1929"><img src="/family/indiestats.svg" alt="" width="30" height="30" loading="lazy"><span>IndieStats</span> <small>Privacy-friendly web analytics, no cookies</small></a></li>
+<li><a href="https://newsletter.web.ap.it/" data-id="newsletter" style="--fam:#3b82f6;--tile:#10161f"><img src="/family/newsletter.svg" alt="" width="30" height="30" loading="lazy"><span>Newsletter</span> <small>Email newsletters, automations and A/B tests</small></a></li>
+<li><a href="https://misterdev.it/" data-id="misterdev" style="--fam:#8eabc4;--tile:#14202b"><img src="/family/misterdev.svg" alt="" width="30" height="30" loading="lazy"><span>Mister Dev</span> <small>Free tools, website checks and guides for developers</small></a></li>
+<li><a href="https://127001.it/" data-id="local" style="--fam:#b49aff;--tile:#090a14"><img src="/family/local.svg" alt="" width="30" height="30" loading="lazy"><span>127001.it</span> <small>Real subdomains on localhost, with no hosts file</small></a></li>
+<li><a href="https://deploying.it/" data-id="deploying" aria-current="page" style="--fam:#b0fa49;--tile:#090c0f"><img src="/family/deploying.svg" alt="" width="30" height="30" loading="lazy"><span>Deploying.it</span> <small>Free generators for Docker, Nginx and CI/CD pipelines</small></a></li>
+</ul></div></section><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

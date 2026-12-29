@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep WordPress Media Across Git Releases | Deploying.it</title>
+<meta name="description" content="Check uploads, theme changes and permalink handling when a WordPress site moves from in-place updates to a release-based deployment.">
+<link rel="canonical" href="https://deploying.it/guides/wordpress-uploads/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/wordpress-uploads/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Keep WordPress Media Across Git Releases">
+<meta property="og:description" content="Check uploads, theme changes and permalink handling when a WordPress site moves from in-place updates to a release-based deployment.">
+<meta property="og:image" content="https://deploying.it/share/wordpress-uploads.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Keep WordPress Media Across Git Releases. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Keep WordPress Media Across Git Releases">
+<meta name="twitter:description" content="Check uploads, theme changes and permalink handling when a WordPress site moves from in-place updates to a release-based deployment.">
+<meta name="twitter:image" content="https://deploying.it/share/wordpress-uploads.png">
+<meta name="twitter:image:alt" content="Deploying.it — Keep WordPress Media Across Git Releases. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/wordpress-uploads/#page",
+      "url": "https://deploying.it/guides/wordpress-uploads/",
+      "name": "Keep WordPress Media Across Git Releases",
+      "description": "Check uploads, theme changes and permalink handling when a WordPress site moves from in-place updates to a release-based deployment.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/wordpress-uploads.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/wordpress-uploads/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/wordpress-uploads/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/wordpress-uploads/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://deploying.it/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Keep WordPress Media Across Git Releases",
+          "item": "https://deploying.it/guides/wordpress-uploads/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/wordpress-uploads/#main",
+      "url": "https://deploying.it/guides/wordpress-uploads/",
+      "name": "Keep WordPress Media Across Git Releases",
+      "description": "Check uploads, theme changes and permalink handling when a WordPress site moves from in-place updates to a release-based deployment.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/wordpress-uploads.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/wordpress-uploads/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Keep WordPress Media Across Git Releases",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+<script defer src="/family.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Frameworks &amp; email</div>
+<h1>Keep WordPress Media Across Git Releases</h1>
+<p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
+<p>A new theme can work perfectly on staging while older articles lose their images after the first production switch. Trace one existing media item through two releases before migrating the whole site.</p><div class="contents"><strong>On this page</strong><a href="#divide-code-from-content">Divide code from content</a><a href="#follow-a-test-image">Follow a test image</a><a href="#verify-the-recovery-boundary">Verify the recovery boundary</a></div>
+<h2 id="divide-code-from-content">Divide code from content</h2><p>Use the WordPress Git profile on <a href="https://cipi.sh/">Cipi</a>. Decide which themes and plugins are managed by Git. Keep mutable uploads in persistent storage and keep site credentials outside the committed tree. Record plugin versions before the first release.</p><h2 id="follow-a-test-image">Follow a test image</h2><p>Upload a uniquely named fixture in staging. Copy the original image URL and a thumbnail URL. Publish a second release with a harmless theme change, then request both URLs and the post permalink directly.</p><pre tabindex="0"><code>curl -fsSI https://stage.example.com/wp-content/uploads/2026/01/probe.jpg
+curl -fsSI https://stage.example.com/example-post/</code></pre><p>Replace the paths with your fixture. A 200 response carrying text/html for the JPEG can indicate that a missing file fell through to the front controller. Compare the content type and open the image.</p><h2 id="verify-the-recovery-boundary">Verify the recovery boundary</h2><p>Restoring yesterday’s code does not reverse a plugin database upgrade. Pair the database backup with the matching upload set. If you store recovery copies in <a href="https://johnny.web.ap.it/">Johnny</a>, test restoring both into a separate site before accepting the migration.</p>
+<a class="primary" href="/github-actions-generator/#zero-wordpress">Open WordPress release checks</a>
+<aside><h2>Related guides</h2><a href="/guides/symfony-messenger/">Release Symfony Messenger Consumers Safely</a><a href="/guides/php-upgrade/">Upgrade a PHP Application to 8.6 in Stages</a><a href="/guides/laravel-mail/">Test Queued Email Without Contacting Customers</a><a href="/guides/">All deployment guides</a></aside></article></main><section class="family" data-family aria-labelledby="family-title"><div class="wrap">
+<div class="family-head"><div><div class="tag">The family · 18 projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
+<ul class="family-list">
+<li><a href="https://cipi.sh/" data-id="cipi" style="--fam:#5b6b52;--tile:#F2F4F1"><img src="/family/cipi.svg" alt="" width="30" height="30" loading="lazy"><span>Cipi</span> <small>The self-hosted deploy platform for Laravel and PHP</small></a></li>
+<li><a href="https://desktop.cipi.sh/" data-id="desktop" style="--fam:#84cc16;--tile:#0d1310"><img src="/family/desktop.svg" alt="" width="30" height="30" loading="lazy"><span>Cipi Desktop</span> <small>Local PHP development on .test, for macOS and Linux</small></a></li>
+<li><a href="https://larapilot.web.ap.it/" data-id="larapilot" style="--fam:#fde047;--tile:#0a0a0a"><img src="/family/larapilot.svg" alt="" width="30" height="30" loading="lazy"><span>Larapilot</span> <small>Spec-driven AI development for Laravel</small></a></li>
+<li><a href="https://partitura.web.ap.it/" data-id="partitura" style="--fam:#8fd3ff;--tile:#0a0a0a"><img src="/family/partitura.svg" alt="" width="30" height="30" loading="lazy"><span>Partitura</span> <small>Spec-driven AI development for Symfony</small></a></li>
+<li><a href="https://studio.web.ap.it/" data-id="studio" style="--fam:#a3e635;--tile:#111a08"><img src="/family/studio.svg" alt="" width="30" height="30" loading="lazy"><span>Studio</span> <small>Your whole studio on one server</small></a></li>
+<li><a href="https://hub.web.ap.it/" data-id="hub" style="--fam:#818cf8;--tile:#12122b"><img src="/family/hub.svg" alt="" width="30" height="30" loading="lazy"><span>Hub</span> <small>A private Git platform for PHP teams</small></a></li>
+<li><a href="https://johnny.web.ap.it/" data-id="johnny" style="--fam:#fb923c;--tile:#12151c"><img src="/family/johnny.svg" alt="" width="30" height="30" loading="lazy"><span>Johnny</span> <small>S3-compatible storage on your own VPS</small></a></li>
+<li><a href="https://mario.web.ap.it/" data-id="mario" style="--fam:#f87171;--tile:#1a1012"><img src="/family/mario.svg" alt="" width="30" height="30" loading="lazy"><span>Mario</span> <small>Your own MariaDB server, with a panel and an API</small></a></li>
+<li><a href="https://checkin.web.ap.it/" data-id="checkin" style="--fam:#ec4899;--tile:#1f0a16"><img src="/family/checkin.svg" alt="" width="30" height="30" loading="lazy"><span>Checkin</span> <small>One account and single sign-on for every app</small></a></li>
+<li><a href="https://checkpoint.web.ap.it/" data-id="checkpoint" style="--fam:#c41e3a;--tile:#ffffff"><img src="/family/checkpoint.svg" alt="" width="30" height="30" loading="lazy"><span>Checkpoint</span> <small>A Laravel security scanner in one Artisan command</small></a></li>
+<li><a href="https://hackly.web.ap.it/" data-id="hackly" style="--fam:#d946ef;--tile:#151820"><img src="/family/hackly.svg" alt="" width="30" height="30" loading="lazy"><span>Hackly</span> <small>Scan your domains and code, triage, prove it</small></a></li>
+<li><a href="https://boogle.web.ap.it/" data-id="boogle" style="--fam:#8b5cf6;--tile:#0a0a0a"><img src="/family/boogle.svg" alt="" width="30" height="30" loading="lazy"><span>Boogle</span> <small>Exceptions and uptime of your Laravel apps</small></a></li>
+<li><a href="https://conn.web.ap.it/" data-id="conn" style="--fam:#2dd4a0;--tile:#0b1f1c"><img src="/family/conn.svg" alt="" width="30" height="30" loading="lazy"><span>Conn</span> <small>SSH connections by alias, from one Bash script</small></a></li>
+<li><a href="https://indiestats.web.ap.it/" data-id="indiestats" style="--fam:#2dd4bf;--tile:#0c1929"><img src="/family/indiestats.svg" alt="" width="30" height="30" loading="lazy"><span>IndieStats</span> <small>Privacy-friendly web analytics, no cookies</small></a></li>
+<li><a href="https://newsletter.web.ap.it/" data-id="newsletter" style="--fam:#3b82f6;--tile:#10161f"><img src="/family/newsletter.svg" alt="" width="30" height="30" loading="lazy"><span>Newsletter</span> <small>Email newsletters, automations and A/B tests</small></a></li>
+<li><a href="https://misterdev.it/" data-id="misterdev" style="--fam:#8eabc4;--tile:#14202b"><img src="/family/misterdev.svg" alt="" width="30" height="30" loading="lazy"><span>Mister Dev</span> <small>Free tools, website checks and guides for developers</small></a></li>
+<li><a href="https://127001.it/" data-id="local" style="--fam:#b49aff;--tile:#090a14"><img src="/family/local.svg" alt="" width="30" height="30" loading="lazy"><span>127001.it</span> <small>Real subdomains on localhost, with no hosts file</small></a></li>
+<li><a href="https://deploying.it/" data-id="deploying" aria-current="page" style="--fam:#b0fa49;--tile:#090c0f"><img src="/family/deploying.svg" alt="" width="30" height="30" loading="lazy"><span>Deploying.it</span> <small>Free generators for Docker, Nginx and CI/CD pipelines</small></a></li>
+</ul></div></section><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

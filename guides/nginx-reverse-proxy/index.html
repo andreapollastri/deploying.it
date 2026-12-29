@@ -109,7 +109,7 @@
 
 <script defer src="/nav.js"></script>
 <script defer src="/family.js"></script>
-</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
 <div class="crumb"><a href="/">Home</a> / <a href="/nginx-config-generator/">Nginx Config Generator</a> / Guide</div>
 <h1>How to Set Up an Nginx Reverse Proxy</h1>
 <p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
@@ -124,9 +124,9 @@
 <h2>Interpret the result</h2>
 <p>A default welcome page usually means the request matched another server block. For a 502, inspect the Nginx error log and compare the upstream address with the direct request. A 404 with the same body as the upstream generally points to the app route. The generated proxy_pass has no URI suffix, so the path is preserved.</p>
 <h2>Enable HTTPS after certificate issuance</h2>
-<p>Point DNS to the server and obtain a certificate for the exact hostname. Enable HTTPS in the generator and verify both certificate paths before running the syntax check again. Confirm HTTP redirects to the HTTPS URL and repeat the health request over TLS without disabling certificate validation.</p>
+<p>Point DNS to the server and obtain a certificate for the exact hostname. Enable HTTPS in the generator and verify both certificate paths before running the syntax check again. Confirm HTTP redirects to the HTTPS URL and repeat the health request over TLS without disabling certificate validation.</p><p>When <a href="https://cipi.sh/">Cipi</a> manages your virtual host, review the existing proxy settings before adding another server block for the same hostname.</p>
 <a class="primary" href="/nginx-config-generator/">Open Nginx Config Generator</a>
-<aside><h2>Related deployment guides</h2><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
+<aside><h2>Related deployment guides</h2><a href="/guides/">All deployment guides</a><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
 </article></main><section class="family" data-family aria-labelledby="family-title"><div class="wrap">
 <div class="family-head"><div><div class="tag">The family · 18 projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
 <ul class="family-list">

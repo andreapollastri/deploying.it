@@ -4,6 +4,7 @@ import struct
 from html.parser import HTMLParser
 from pathlib import Path
 from pipelines import CI, COMPOSE
+from handbook import PROJECTS, read_articles
 from urllib.parse import urljoin
 from xml.etree import ElementTree
 
@@ -96,3 +97,14 @@ for _ in range(3):
     seen |= set().union(*(edges[url] for url in seen))
 assert seen == set(pages), set(pages) - seen
 print(f"{len(pages)} pages reachable from home. Metadata, links, sitemap and PNG checks passed.")
+
+directory = pages[BASE + "guides/"]
+listed = {link for link in directory.links if link.startswith("/guides/")}
+expected = {url[len(BASE)-1:] for url in pages if "/guides/" in url}
+assert expected == listed, expected ^ listed
+for entry in read_articles():
+    article = pages[BASE + "guides/" + entry["slug"] + "/"]
+    assert entry["target"] in article.links
+    body = (Path("guides") / entry["slug"] / "index.html").read_text().split("<article", 1)[1].split("</article>", 1)[0]
+    assert all(f'href="{PROJECTS[product]}"' in body for product in entry["products"])
+print(f"{len(expected)-1} guides in the directory. All mapped project links present.")

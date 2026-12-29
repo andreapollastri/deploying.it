@@ -109,7 +109,7 @@
 
 <script defer src="/nav.js"></script>
 <script defer src="/family.js"></script>
-</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
 <div class="crumb"><a href="/">Home</a> / <a href="/dockerfile-generator/">Dockerfile Generator</a> / Guide</div>
 <h1>How to Dockerize a Node.js App with npm</h1>
 <p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
@@ -129,9 +129,9 @@ docker run --rm --name my-api -p 127.0.0.1:8080:3000 my-api:local</code></pre>
 docker exec my-api id -u</code></pre>
 <p>Expect the application’s normal response and a nonzero user ID. A 404 means an HTTP server answered, so check the path. A refused connection calls for checking <code>docker logs my-api</code>, the port mapping and the bind address. Stop the test with <code>docker stop my-api</code>.</p>
 <h2>Connect a reverse proxy</h2>
-<p>If Nginx runs on that same host, use 8080 as its upstream port. The internal port 3000 is only reachable through the mapping in this example. Follow the <a href="/guides/nginx-reverse-proxy/">Nginx reverse proxy guide</a> to test routing.</p>
+<p>If Nginx runs on that same host, use 8080 as its upstream port. The internal port 3000 is only reachable through the mapping in this example. Follow the <a href="/guides/nginx-reverse-proxy/">Nginx reverse proxy guide</a> to test routing.</p><p>For a server build on <a href="https://cipi.sh/">Cipi</a>, compare its Node major and start command with the image. Use the same health path for both environments.</p>
 <a class="primary" href="/dockerfile-generator/">Open Dockerfile Generator</a>
-<aside><h2>Related deployment guides</h2><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
+<aside><h2>Related deployment guides</h2><a href="/guides/">All deployment guides</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
 </article></main><section class="family" data-family aria-labelledby="family-title"><div class="wrap">
 <div class="family-head"><div><div class="tag">The family · 18 projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
 <ul class="family-list">

@@ -18,7 +18,7 @@ MIT license. See inter-license.txt and jszip-license.md for third-party licenses
 
 ## Pages and discovery
 
-The repository includes five tools, seven guides, sixteen stack pages and a CI/CD library. Stack links use URL fragments to preselect a profile, so the canonical tool URL stays the same. Each public page has a dedicated PNG preview. Host the site at https://deploying.it/ with static directory indexes and a real 404 response for missing URLs.
+The repository includes five tools, twenty-seven guides, sixteen stack pages and a CI/CD library. Stack links use URL fragments to preselect a profile, so the canonical tool URL stays the same. Each public page has a dedicated PNG preview. Host the site at https://deploying.it/ with static directory indexes and a real 404 response for missing URLs.
 
 Edit guides in `content.py`, `cipi_guide.html.in` and `zero.html.in`. Named presets live in `pipelines.py`. The initial code samples in `examples.json` mirror the default output of `tools.js`. After changing generator defaults, refresh those samples. Run `python3 build.py` and `python3 check_seo.py` before committing. These scripts require only the Python standard library.
 
@@ -27,3 +27,9 @@ Edit guides in `content.py`, `cipi_guide.html.in` and `zero.html.in`. Named pres
 Open /pipelines/ to select one of 63 editable GitHub Actions examples. PHP defaults to 8.6. Choose 8.4, 8.5 or the full compatibility matrix as needed. Laravel PHP profiles expect andreapollastri/checkpoint in require-dev. Laravel Go and Laravel Rust are beta profiles. The local integration stack uses Adobe S3Mock and an isolated Elasticsearch service. Keep test services and credentials out of production.
 
 For API deployments, read /guides/cipi-deployment/ first. Configure CIPI_API_URL and CIPI_API_TOKEN as protected environment secrets and CIPI_APP and HEALTH_URL as environment variables. Cipi fetches the latest commit of the configured branch. Only enable one deploy trigger per app. The ten availability examples in /guides/zero-downtime/ assume a release-based Cipi app and an existing working HTTPS URL. HTTP samples do not guarantee uninterrupted service.
+
+## Deployment handbook
+
+The library at /guides/ combines the original seven guides with twenty task-specific articles. Add articles in handbook.txt using the existing block format. The header defines the slug, topic and two cover lines. The final line accepts an internal URL or a named workflow from pipelines.py. Product names in square brackets use the official URLs in handbook.py. Keep credentials and live customer data out of examples.
+
+Add a unique 1200 × 630 PNG named after each slug under share/. Rebuild the static pages with python3 build.py and run python3 check_seo.py. Search and topic filters are an enhancement to the static list. The articles remain reachable with JavaScript disabled.

@@ -30,4 +30,25 @@
   <url><loc>https://deploying.it/pipelines/</loc></url>
   <url><loc>https://deploying.it/guides/cipi-deployment/</loc></url>
   <url><loc>https://deploying.it/guides/zero-downtime/</loc></url>
+  <url><loc>https://deploying.it/guides/</loc></url>
+  <url><loc>https://deploying.it/guides/local-php/</loc></url>
+  <url><loc>https://deploying.it/guides/laravel-checkpoint/</loc></url>
+  <url><loc>https://deploying.it/guides/acceptance-tests/</loc></url>
+  <url><loc>https://deploying.it/guides/git-release-branch/</loc></url>
+  <url><loc>https://deploying.it/guides/first-vps/</loc></url>
+  <url><loc>https://deploying.it/guides/dns-cutover/</loc></url>
+  <url><loc>https://deploying.it/guides/laravel-workers/</loc></url>
+  <url><loc>https://deploying.it/guides/ssr-switch/</loc></url>
+  <url><loc>https://deploying.it/guides/safe-migrations/</loc></url>
+  <url><loc>https://deploying.it/guides/restore-drill/</loc></url>
+  <url><loc>https://deploying.it/guides/laravel-s3/</loc></url>
+  <url><loc>https://deploying.it/guides/redis-release/</loc></url>
+  <url><loc>https://deploying.it/guides/boogle-alerts/</loc></url>
+  <url><loc>https://deploying.it/guides/ssh-runbook/</loc></url>
+  <url><loc>https://deploying.it/guides/oidc-cutover/</loc></url>
+  <url><loc>https://deploying.it/guides/release-analytics/</loc></url>
+  <url><loc>https://deploying.it/guides/laravel-mail/</loc></url>
+  <url><loc>https://deploying.it/guides/wordpress-uploads/</loc></url>
+  <url><loc>https://deploying.it/guides/symfony-messenger/</loc></url>
+  <url><loc>https://deploying.it/guides/php-upgrade/</loc></url>
 </urlset>

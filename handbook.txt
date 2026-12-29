@@ -1,0 +1,316 @@
+@ local-php | Prepare | PHP 8.6 | Local setup
+Match Local PHP to Your Production Server
+Compare PHP versions, extensions and lockfiles before a Laravel release. Reproduce the production runtime locally and verify what runs on the server.
+A project passes on a laptop but fails during Composer install on the server. Before changing dependencies, compare the two runtimes that actually execute the application.
+## Capture a baseline
+Run these commands in the repository on your development machine and in a disposable build using the target version. Save the output with the release notes.
+> php -v
+> php --ini
+> php -m | sort
+> composer check-platform-reqs --lock --no-dev
+The last command checks the real runtime against production dependencies. If you see a missing driver, identify which package requires it. Changing the version declared in composer.json cannot install an extension.
+## Reproduce the web request
+Use [Cipi Desktop] to give this project its own PHP and Node versions, a .test hostname and HTTPS. Visit a route that exercises the affected dependency. For a database driver, load a page backed by a real query. For image processing, use a small fixture of the format that failed.
+## Check each execution context
+On [Cipi], compare the app’s selected PHP version with the CLI used by scheduled tasks. A worker started before a change can still use the old runtime. Restart it through the app’s process manager, dispatch a known job and check the result. Keep diagnostic output private.
+! php-matrix | Run the three-version PHP matrix
+
+@ laravel-checkpoint | Prepare | Laravel | Checkpoint
+Make Checkpoint a Laravel CI Requirement
+Install Checkpoint in Laravel, distinguish warnings from failures and decide when to block a GitHub Actions release before deployment to Cipi.
+A passing checkout test tells you the buyer can pay. It says little about an accidentally tracked configuration file. Add a separate project review to the same pull request.
+## Add the development dependency
+Install [Checkpoint] in a feature branch. Review the dependency changes, commit both Composer files and run the first review in a disposable environment. Keep real production secrets off CI runners.
+> composer require --dev andreapollastri/checkpoint
+> php artisan checkpoint:scan
+The command reviews project configuration, source and dependencies. A failure returns exit code 1. In the generated workflow the deployment job depends on the test job, so a failed review stops promotion.
+## Decide what should block a release
+Start by reading warnings alongside the team. An unreliable dependency check deserves investigation even when the remaining tests pass. Assign each actionable finding an owner. Fix the source of repeated warnings before making them mandatory.
+> php artisan checkpoint:scan --fail-on-warn
+## Prove the gate works
+On a test branch, temporarily add an explicit failing test before the deploy job. Confirm GitHub skips deployment. Remove the test and require the real check in branch protection. Disable the independent push webhook on [Cipi] so the same push cannot deploy by a second route.
+! laravel-strict | Open strict Checkpoint CI
+
+@ acceptance-tests | Prepare | Release | Criteria
+Turn a Feature Request into a Release Test
+Define observable release criteria for Laravel and Symfony. Carry one user story from planning through automated tests and a staging smoke test.
+“Users can download invoices” leaves two critical questions open. Which users, and what happens if a file is missing? Answer both before choosing a deploy command.
+## Write a small decision table
+In a Laravel project, [Larapilot] can organize a story and its testable criteria. For a Symfony team, [Partitura] provides a planning workflow inside the project. Give each criterion a stable name that a reviewer can find in the test report.
+> INV-01  Owner, paid order       PDF, correct invoice number
+> INV-02  Different account       Access denied, no file bytes
+> INV-03  Owner, missing object   Recoverable message, event logged
+## Exercise the same cases in CI
+Use two synthetic accounts and a tiny PDF fixture. Verify the content type and invoice ID alongside the response status. For the missing-object case, assert that the user sees a useful response and that the event contains a correlation ID. Keep private invoice values out of logs.
+## Repeat one journey in staging
+After deployment, download an invoice through the real web server and storage provider. A test double can hide a missing bucket permission. Record the release SHA, fixture ID and outcome. Treat mismatched ownership as a release blocker even if every infrastructure check is green.
+! symfony-matrix | Open the Symfony test matrix
+
+@ git-release-branch | Prepare | Git | Releases
+Promote a Reviewed Git Commit to Production
+Avoid releasing an untested branch tip. Compare commits, protect the production branch and separate repository permissions from deployment credentials.
+A check finishes on commit A while commit B is already waiting on the same branch. A server that pulls the latest branch tip could build B. Decide what your team means by an approved release.
+## Choose a promotion branch
+Use main for integration and a protected release branch for promotion. Require the candidate to pass CI, record its full SHA and allow one promotion at a time. If merging creates a different commit, test the resulting release commit too.
+> git fetch origin release
+> git rev-parse HEAD
+> git rev-parse origin/release
+> git log --oneline -5 origin/release
+## Separate read and deploy access
+For self-hosted Git, [Hub] gives a team repository roles and code review. Grant the server read access to the project. Keep the credential that requests a deploy separate. A person who can fetch code should not automatically be able to publish it.
+## Verify what ran
+The GitHub Actions recipes here target GitHub repositories. If your source lives on Hub, use a compatible runner or an explicitly managed mirror. Configure [Cipi] to pull the promotion branch. Keep it still during the build and compare the final release identifier with your approval record. A preflight SHA comparison alone cannot close the race.
+! /guides/cipi-deployment/ | Configure the Cipi API job
+
+@ first-vps | Release | First VPS | With Cipi
+Deploy Your First Laravel App on a Cipi VPS
+Prepare a staging domain, connect a Git repository, verify a Laravel release and enable HTTPS before adding continuous deployment.
+Use a staging app for the first run. A single manual release separates server setup failures from workflow failures and gives you a baseline for recovery.
+## Prepare the host
+Follow the [Cipi quickstart](https://cipi.sh/docs/quickstart) on a dedicated supported server. Confirm you have a recovery console. Create a DNS record for the staging hostname and confirm it reaches the intended machine. Replace the sample repository and hostname below.
+> sudo cipi app create --user=stage --domain=stage.example.com --php=8.6 --repository=git@github.com:acme/shop.git
+Register the generated public deploy key on the repository with read access. Configure a staging database and a dedicated application key. Route email to a sandbox and payments to a test account.
+## Establish the first release
+> sudo cipi deploy stage
+> sudo cipi ssl install stage
+> curl -fsS https://stage.example.com/up
+If the deploy fails, inspect the first failing build step. If HTTPS fails, check both IPv4 and IPv6 records before requesting another certificate. A successful health response covers only the route you called.
+## Add automation last
+Exercise login, a database write and a queued job with staging data. Enable [Checkpoint] in CI and choose a single deployment trigger. Store the staging API credential in its own protected GitHub environment. Keep production credentials separate.
+! laravel-stage | Generate the Cipi staging workflow
+
+@ dns-cutover | Release | DNS | Cutover
+Move a Live Domain Without Losing Writes
+Test an HTTPS origin before changing DNS, handle stale records and keep customer writes on a single authoritative database during a cutover.
+During a DNS change, two customers can reach different servers at the same moment. A move is safe only when both origins have a plan for writes, sessions and uploaded files.
+## Test the new origin directly
+Prepare the new app on [Cipi]. Provision a valid certificate for the final hostname. Substitute your own address and name in this example. The request keeps the original host and TLS name while connecting to the candidate IP.
+> curl --resolve shop.example.com:443:192.0.2.10 -i https://shop.example.com/up
+> dig +short shop.example.com A
+> dig +short shop.example.com AAAA
+A successful request with certificate verification enabled checks routing and trust. Repeat it against a representative page, including its assets.
+## Keep one write path
+Lower the record lifetime early enough for the previous value to expire. During overlap, use a single compatible data store and shared sessions, or put the old origin into a controlled read-only state. Avoid two independently writable database copies. If uploads use [Johnny], confirm both origins read the same object keys.
+## Decide when to retire the old server
+Watch request counts on both hosts and compare error rates. Keep the old host available through the overlap. If the new host has accepted writes, reconcile them before moving traffic back. Changing DNS alone cannot reverse data changes.
+! /guides/deployment-rollback-plan/ | Prepare a rollback plan
+
+@ laravel-workers | Release | Laravel | Workers
+Restart Laravel Queue Workers Safely
+Drain old Laravel workers, coordinate Horizon with a release and test job compatibility when a queue contains work from the previous version.
+A web request can use new code while a queue worker still has old classes in memory. An invoice job waiting in Redis may have been serialized before either process changed.
+## Test backward compatibility
+In staging, create a job using the previous release and pause consumption. Deploy the candidate and let a new worker process it. Keep old job class names and required payload fields available until the queue drains. Use an idempotency key for operations such as charging or emailing a customer.
+## Pick the correct restart
+For standard Laravel workers, confirm a supervisor will replace exiting processes. The restart signal uses the cache, so the old and new releases must share the correct cache store and prefix.
+> php artisan queue:restart
+For Horizon, use the Horizon termination command instead. Check whether [Cipi] already handles this as part of your release. Avoid sending a second restart during the switch.
+> php artisan horizon:terminate
+## Watch the backlog
+Compare oldest job age, retry count and completion rate before and after the change. Send a uniquely tagged staging job and verify its effect exactly once. If [Boogle] shows repeated exceptions for one payload shape, pause consumption and fix compatibility before replaying failures.
+! laravel-mysql | Test Laravel with MySQL and Redis
+
+@ ssr-switch | Release | SSR | Blue/green
+Release Next.js and Nuxt Without Broken Assets
+Check server-rendered routes, old browser tabs and versioned assets during a blue/green deployment of Next.js or Nuxt on Cipi.
+A health check can stay green while an open browser tab tries to fetch a JavaScript chunk that no longer exists. Test both a fresh visitor and a visitor who loaded the previous release.
+## Confirm the build contract
+For Next.js with the normal server build, check the build ID. For Nuxt with the Node preset, verify the Nitro entry point. Run only the check that matches your framework.
+> test -s .next/BUILD_ID
+> test -s .output/server/index.mjs
+Configure the matching SSR profile in [Cipi]. Keep the lockfile, Node major and public build variables consistent between CI and the server. Reserve enough memory for both processes during the switch.
+## Exercise an old session
+Before deploying, open a page with a lazy-loaded interaction. Leave it untouched. After the switch, trigger the interaction in the old tab and compare it with a new private session. Inspect chunk requests for missing files and check that the returned content type is JavaScript.
+## Protect the asset history
+Publish immutable assets before serving HTML that refers to them. Retain the previous asset set for the cache lifetime of existing documents. If exceptions or failed navigation rise immediately after a switch, compare asset availability before changing the server process.
+! zero-nextjs | Open the Next.js blue/green workflow
+
+@ safe-migrations | Data | Database | Migrations
+Change a Database Column Across Two Releases
+Use an expand-and-contract migration for Laravel or Symfony. Backfill safely, verify old workers and preserve a rollback path before dropping a column.
+Imagine replacing orders.total_cents with orders.amount_minor. Renaming it in one migration breaks every old worker that still reads total_cents. Use separate releases for adding and removing the field.
+## Expand the schema
+Add the new nullable column while retaining the original. Test the migration on a realistic staging copy. With [Mario], use an anonymized MariaDB copy when the data includes customer records. Measure lock time on the same engine version as production.
+## Backfill while both versions work
+First deploy code that writes both fields in the same transaction. Let old writers drain. Backfill in small primary-key ranges, record the last completed range and update only missing values. If an old worker can still write one field, repeat the comparison after it exits.
+> SELECT COUNT(*) AS remaining
+> FROM orders
+> WHERE amount_minor IS NULL
+>    OR amount_minor <> total_cents;
+This comparison assumes total_cents is non-null and both columns use the same units. Investigate discrepancies before switching reads.
+## Contract later
+Read the new field in the next release. Keep dual writes through the rollback window. Drop the old field only after background jobs, reports and older binaries have stopped using it. A [Cipi] release rollback changes code but leaves the schema in place.
+! /guides/deployment-rollback-plan/ | Record schema compatibility
+
+@ restore-drill | Data | Backup | Restore drill
+Run a MariaDB Restore Drill Before a Release
+Measure recovery time from a MariaDB backup, verify a known record and test a restored application without sending real email or payments.
+A completed backup job proves that a process finished. A restore drill answers two different questions. How much data could be missing, and how long would the service take to recover?
+## Define the target
+Choose a backup from a known time and identify a synthetic record written shortly before it. Note a second record written afterward. Start the clock before retrieving any files or keys. Use an isolated database server with no production credentials.
+## Restore and verify
+[Mario] supports MariaDB backup and restore checks. If backups live in [Johnny], verify that the recovery operator can read the required object and that the decryption material is available independently. Restore into an empty test database. Keep queue consumers, outbound notifications and scheduled tasks disabled.
+> SELECT DATABASE(), VERSION();
+> SELECT COUNT(*) FROM migrations;
+> SELECT id, created_at FROM orders
+> WHERE id IN (41001, 41002);
+Replace the example IDs with your markers. Confirm the expected boundary and open the restored order through a matching version of the application. Check an attachment as well as a row.
+## Record the result
+Measure elapsed time until the test journey succeeds. Compare the newest recovered write with the simulated failure time. If either misses your recovery target, adjust backup frequency or retrieval time and repeat the exercise. Dispose of sensitive test data under your retention policy.
+! /production-checklist/ | Track recovery readiness
+
+@ laravel-s3 | Data | Laravel | S3 storage
+Move Laravel Uploads from S3Mock to Johnny
+Test Laravel file uploads locally, map an S3-compatible endpoint in staging and verify private access, checksums and signed URLs before moving traffic.
+A local upload test can pass while production fails on bucket routing, permissions or a signed URL. Use the same application-level test with two sets of configuration.
+## Exercise the local disk
+Open the full Laravel Compose preset. Install the S3 adapter in the application and commit the dependency changes. Start Compose and wait for the local uploads bucket to appear.
+> composer require league/flysystem-aws-s3-v3
+> docker compose config --quiet
+> docker compose up --build -d
+The app container reaches S3Mock at http://storage:9090. That name belongs to the Compose network. A browser outside the network cannot use it to download an object directly.
+## Configure staging storage
+Create a private staging bucket in [Johnny] and a key restricted to the operations your app needs. Copy the provider’s region and endpoint into the variables read by config/filesystems.php. A standard Laravel configuration commonly reads AWS_ENDPOINT. Some SDK examples use AWS_ENDPOINT_URL. Confirm which one the running app uses.
+## Prove the round trip
+Upload a non-sensitive fixture with a unique key, read it back and compare the bytes. Confirm an anonymous request cannot read the private object. If your app issues temporary links, open one from a separate browser and verify it expires. Keep the previous disk readable until older records have migrated.
+! /docker-compose-generator/#laravel-full | Generate the local S3 stack
+
+@ redis-release | Data | Redis | Cache safety
+Change Redis Cache Formats Without Breaking Sessions
+Separate cache, session and queue responsibilities. Introduce a versioned cache key and retire old entries without flushing shared Redis data.
+A product card used to be a JSON string. The next release expects a structured object. During a rolling deploy, either version can be the first to populate the cache.
+## Identify the shared state
+List the configured cache store, session driver, queue connection and prefixes. On [Cipi], inspect the settings for this app before changing any shared service. A cache miss is recoverable. A deleted session or queued purchase may have a user-visible consequence.
+## Version the changing data
+Give the new payload its own key namespace. Keep the session cookie and queue names stable. In a Laravel application, a cache entry for a product card could look like this:
+> $key = 'catalog:v2:product:'.$product->getKey();
+> $card = Cache::remember($key, now()->addMinutes(10),
+>     fn () => ProductCard::from($product)->toArray());
+This example assumes a project-specific ProductCard class. Include the tenant and locale when they affect the result. Invalidate both versions on writes during the transition.
+## Observe the cold start
+Warm a small set of popular keys and watch database latency. Compare query counts in [Mario] while the cache fills. Keep enough memory for both versions. If load spikes, slow the rollout and let old keys expire normally. Never flush a shared database to solve one incompatible entry.
+! laravel-postgres | Run a Redis-backed Laravel check
+
+@ boogle-alerts | Operations | Laravel | Monitoring
+Verify Laravel Error Reporting After Deployment
+Connect Boogle to Laravel, validate a staging exception and pair uptime checks with application-level evidence after a release.
+A green uptime check tells you that one URL responded. A failed checkout or an exception in a worker may never touch that route. Verify both monitoring paths on a staging release.
+## Connect the staging application
+Create a separate application in [Boogle]. Install its Laravel client and follow the registration steps for your Laravel version, including the exception handler integration. Give staging its own project credentials.
+> composer require andreapollastri/boogle-client
+> php artisan boogle:test
+Run the test from the environment you want to observe. Confirm the event appears under the expected application. Check that the event contains enough context to identify the release without exposing private request data.
+## Check a second execution path
+Trigger a harmless, intentionally failing test job in an isolated staging queue. Verify the exception reaches the same staging project. If the web process reports correctly but the worker does not, check whether it still has the previous environment loaded.
+## Establish a release decision
+Record the deployment time from [Cipi]. Compare new issue groups, affected requests and queue failures with the previous period. Use a simple uptime URL alongside a real smoke test. Escalate a new payment error even if the homepage continues to respond.
+! /guides/zero-downtime/ | Add availability checks
+
+@ ssh-runbook | Operations | SSH | Runbook
+Keep Staging and Production SSH Sessions Distinct
+Name server connections clearly, verify the target host and use a read-only preflight before running a deployment command.
+A common release mistake is running the right command in the wrong terminal. Give every environment a distinct name that you can check before the first command.
+## Give each destination a distinct name
+With [conn], keep the host, user, key, jump host and initial directory under an explicit alias. Use names such as shop-stage and shop-prod. Keep the login key on the operator’s machine. Verify the server fingerprint through an independent trusted channel at enrollment.
+> conn to shop-stage
+> hostname -f
+> whoami
+> pwd
+Compare the output with your inventory. An application path copied from a staging runbook can exist in production too. Verify the host and account together.
+## Separate human and automated access
+Use a dedicated deployment API credential for the [Cipi] workflow. Avoid giving CI the same interactive key an administrator uses. Document the credential owner and renewal date. When a teammate leaves, remove access at the server as well as from shared configuration.
+## Rehearse a handoff
+Ask another authorized operator to reach staging using their own key and identify the active release without changing it. Record where to find deploy logs and how to reach the provider console if SSH is unavailable.
+! /guides/cipi-deployment/#secrets | Configure CI credentials
+
+@ oidc-cutover | Operations | OIDC | Sign-in
+Move an OpenID Connect App to a New Domain
+Register a new callback, verify the public HTTPS origin and test user roles and logout before moving sign-in traffic.
+An app can load normally on its new domain and still fail at the last redirect from the identity provider. Test the whole sign-in journey before announcing the new address.
+## Inventory the callback
+In [Checkin], use a separate staging client. Record the issuer, client ID and exact callback path expected by the app. Register the new HTTPS redirect explicitly. Keep secrets in server configuration and avoid wildcard callback URLs.
+> Public origin   https://stage.example.com
+> Redirect URI    https://stage.example.com/auth/callback
+> Logout return   https://stage.example.com/
+These paths are examples. Match the route definitions in your own application. Configure the reverse proxy so the framework recognizes the original HTTPS scheme. Trust only the proxy addresses that actually forward requests.
+## Check both access and denial
+Use a fresh browser session with an assigned test identity. Sign in, open a protected route and sign out. Repeat with an account that lacks the required role. Confirm the server refuses access. A hidden menu item alone does not establish that the route is protected.
+## Retire the old hostname
+Watch authentication failures in [Boogle] without recording tokens or callback query strings. Keep the old callback only for the planned overlap. Remove it once the old app has stopped accepting sign-ins and the rollback window has closed.
+! /guides/dns-cutover/ | Plan the hostname change
+
+@ release-analytics | Operations | Analytics | After launch
+Measure a Release with Events and Error Rates
+Define one product outcome, verify the event in IndieStats and compare it with server-side evidence before judging a release.
+A redesign moved the checkout button. Sales appear to drop immediately after deployment. Before reverting the page, find out whether purchases fell or whether the tracking event stopped firing.
+## Agree on a measurement contract
+In [IndieStats], define a goal for a completed action and a separate event for the attempt. Choose a stable event name and document when it fires. Send only the fields needed for analysis. Avoid customer names, email addresses and raw URLs containing private identifiers.
+> Attempt     checkout_started
+> Success     payment_confirmed
+> Ratio       successful sessions / eligible sessions
+> Reference   confirmed payments in the application
+## Verify the instrumentation
+Complete a staging purchase and inspect the real-time event stream. Reload the confirmation page and verify that the success event is not counted a second time. Test a failed payment too. It must not be recorded as a successful checkout.
+## Compare like with like
+Record the release time and timezone. Compare the same channel and device mix over a comparable interval. Check [Boogle] for new exceptions and compare confirmed payment totals. Stable order counts with missing events suggest an instrumentation problem. A simultaneous rise in payment exceptions deserves an application investigation.
+! /production-checklist/ | Add a post-release review
+
+@ laravel-mail | Delivery | Laravel | Email
+Test Queued Email Without Contacting Customers
+Verify a Laravel email through a local capture server, a staging queue and a controlled delivery test before turning on production workers.
+A queued notification has three separate success conditions. The application must schedule it, a worker must render it, and the receiving service must accept it. Check them independently.
+## Capture messages during development
+Use the mail capture feature in [Cipi Desktop] for local PHP projects. Configure the SMTP host and port shown by your installation. Trigger a password reset for a synthetic account. Read the rendered message and check the link hostname, expiry notice and plain-text fallback.
+## Confirm what workers actually use
+After changing mail configuration, make sure long-running processes have restarted. Send a uniquely tagged staging notification to a controlled mailbox. Check that the job completes and that the message appears only once.
+> php artisan queue:failed
+> php artisan schedule:list
+An empty failed-job list does not prove delivery. Compare your provider’s acceptance event with the application timestamp. Do not copy password-reset URLs into tickets.
+## Isolate campaign delivery
+If you also operate [Newsletter], keep campaign audiences distinct from transactional mail. Use an internal test segment and verify unsubscribe handling before scheduling a campaign. During a restore drill, disable schedulers and prevent the restored environment from reaching the live mail provider.
+! /guides/laravel-workers/ | Check worker lifecycle
+
+@ wordpress-uploads | Delivery | WordPress | Media
+Keep WordPress Media Across Git Releases
+Check uploads, theme changes and permalink handling when a WordPress site moves from in-place updates to a release-based deployment.
+A new theme can work perfectly on staging while older articles lose their images after the first production switch. Trace one existing media item through two releases before migrating the whole site.
+## Divide code from content
+Use the WordPress Git profile on [Cipi]. Decide which themes and plugins are managed by Git. Keep mutable uploads in persistent storage and keep site credentials outside the committed tree. Record plugin versions before the first release.
+## Follow a test image
+Upload a uniquely named fixture in staging. Copy the original image URL and a thumbnail URL. Publish a second release with a harmless theme change, then request both URLs and the post permalink directly.
+> curl -fsSI https://stage.example.com/wp-content/uploads/2026/01/probe.jpg
+> curl -fsSI https://stage.example.com/example-post/
+Replace the paths with your fixture. A 200 response carrying text/html for the JPEG can indicate that a missing file fell through to the front controller. Compare the content type and open the image.
+## Verify the recovery boundary
+Restoring yesterday’s code does not reverse a plugin database upgrade. Pair the database backup with the matching upload set. If you store recovery copies in [Johnny], test restoring both into a separate site before accepting the migration.
+! zero-wordpress | Open WordPress release checks
+
+@ symfony-messenger | Delivery | Symfony | Messenger
+Release Symfony Messenger Consumers Safely
+Coordinate Symfony cache warmup, Messenger restarts and message compatibility while a new release enters service on Cipi.
+A Messenger worker can outlive several requests. A new handler may see a message created by the previous version, and an old worker may read a new payload before it exits.
+## Rehearse a mixed release
+Use [Partitura] to record acceptance criteria for a representative queued operation. In staging, enqueue a synthetic message with the old producer. Deliver it to the new consumer. Repeat in the other direction if both versions can be active together. Keep new fields optional during the overlap.
+## Warm the production container
+Run the container check in CI. In a prepared candidate release with the correct environment, confirm that cache warmup succeeds before switching traffic.
+> php bin/console lint:container --env=prod
+> php bin/console cache:warmup --env=prod
+## Retire the previous consumers
+Check how workers are managed on [Cipi]. If your release procedure uses the Symfony stop signal, verify that both releases share the intended cache namespace and that a supervisor will start replacements from the new release.
+> php bin/console messenger:stop-workers
+Allow enough time for the longest job to finish. Verify the replacement worker’s release ID and inspect the failure transport before retrying messages. A payment handler should recognize a previously completed operation.
+! symfony-prod | Generate Symfony CI and deployment
+
+@ php-upgrade | Delivery | PHP 8.6 | Upgrade
+Upgrade a PHP Application to 8.6 in Stages
+Run a PHP 8.4–8.6 compatibility matrix, investigate Composer constraints and test the web runtime and workers before switching production.
+Start with a successful build on the current PHP version. Keep the application commit and lockfile fixed while comparing runtimes. Changing dependencies and PHP together makes it difficult to identify the cause of a failure.
+## Find incompatible packages
+> composer prohibits php 8.6
+> composer check-platform-reqs --lock
+Run the second command under the candidate runtime. Review incompatible direct and transitive dependencies separately. If a package needs updating, make a focused change and run the complete matrix again. Avoid masking a missing extension with ignored platform requirements.
+## Compare three CI jobs
+For Laravel, choose the PHP matrix and keep [Checkpoint] installed as a development dependency. Each job should use the same test data. Look for deprecation messages in addition to failing assertions. For Symfony use the Symfony matrix, which checks its container and PHPUnit suite.
+## Switch staging first
+Select the candidate version on a staging app in [Cipi]. Verify both web and CLI versions, run a scheduled task and consume a queue job. Check error rates and latency against the previous runtime. Keep an application build compatible with the earlier runtime until the new version has handled representative traffic.
+! php-matrix | Open the PHP compatibility workflow

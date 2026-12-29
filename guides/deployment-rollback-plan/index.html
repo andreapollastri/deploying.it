@@ -109,7 +109,7 @@
 
 <script defer src="/nav.js"></script>
 <script defer src="/family.js"></script>
-</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
 <div class="crumb"><a href="/">Home</a> / <a href="/production-checklist/">Production Checklist</a> / Guide</div>
 <h1>A Deployment Rollback Plan with a Release Template</h1>
 <p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
@@ -132,9 +132,9 @@ Incident channel:</code></pre>
 <h2>Check whether the old binary can still run</h2>
 <p>Rehearse the downgrade against a staging copy of the migrated schema. If a column was removed, the previous version might fail immediately. Prefer adding the replacement column first, migrating data and retiring the old column in a later release. If compatibility is lost, prepare a forward fix and involve the database owner before changing data.</p>
 <h2>Verify recovery</h2>
-<p>Run the same read and write checks you captured before release. Compare errors, latency and queue depth with the baseline. Record the restored version and recovery time, then update the <a href="/production-checklist/">production checklist</a> for the next release.</p>
+<p>Run the same read and write checks you captured before release. Compare errors, latency and queue depth with the baseline. Record the restored version and recovery time, then update the <a href="/production-checklist/">production checklist</a> for the next release.</p><p>Use <a href="https://boogle.web.ap.it/">Boogle</a> to compare issue groups with the release timestamp. Record the observed failure and the first healthy request after recovery.</p>
 <a class="primary" href="/production-checklist/">Open Production Checklist</a>
-<aside><h2>Related deployment guides</h2><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
+<aside><h2>Related deployment guides</h2><a href="/guides/">All deployment guides</a><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
 </article></main><section class="family" data-family aria-labelledby="family-title"><div class="wrap">
 <div class="family-head"><div><div class="tag">The family · 18 projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
 <ul class="family-list">

@@ -37,7 +37,7 @@ def icon(i):return f'<svg class="symbol c{i}" viewBox="0 0 28 24" fill="currentC
 repo='https://github.com/andreapollastri/deploying.it'
 github=f'<a class="git" href="{repo}"><img width="19" height="19" src="/github.svg" alt="">GitHub</a>'
 brand='<a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a>'
-nav=f'<header><nav class="wrap">{brand}<div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div>{github}<button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header>'
+nav=f'<header><nav class="wrap">{brand}<div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div>{github}<button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header>'
 footer=f'<footer><div class="wrap">{brand}<span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer>'
 links=''.join(f'<a href="/{t[0]}/">{icon(i)}{t[1]}</a>' for i,t in enumerate(tools))
 from html import escape
@@ -50,6 +50,23 @@ family_band=f"""<section class="family" data-family aria-labelledby="family-titl
 <ul class="family-list">
 {family_items}</ul></div></section>"""
 from content import GUIDES, STACKS
+from handbook import read_articles, article_html, library_html, inline
+
+new_articles = read_articles()
+bridges = [
+    ('Prepare', 'Docker', 'For a server build on [Cipi], compare its Node major and start command with the image. Use the same health path for both environments.'),
+    ('Release', 'Nginx', 'When [Cipi] manages your virtual host, review the existing proxy settings before adding another server block for the same hostname.'),
+    ('Prepare', 'GitHub Actions', 'Publishing an image to a registry and deploying a Git-backed app on [Cipi] are separate release paths. Choose which artifact is authoritative before automating promotion.'),
+    ('Operations', 'Recovery', 'Use [Boogle] to compare issue groups with the release timestamp. Record the observed failure and the first healthy request after recovery.'),
+    ('Data', 'Docker Compose', 'Before moving a MariaDB workload to [Mario], test an export and restore with the same character set, collation and SQL mode.'),
+]
+catalog = [
+    dict(slug='cipi-deployment',title='Deploy to Cipi with GitHub Actions',topic='Release',products=['Cipi','Checkpoint'],description='Set up a protected release job, connect the Cipi API and verify the live app.'),
+    dict(slug='zero-downtime',title='Zero-Downtime Deployment Examples with Cipi',topic='Release',products=['Cipi','Blue/green'],description='Keep the old release available while you test the new one. Compare atomic and blue/green rollouts.'),
+    *new_articles,
+    *[dict(**g,topic=topic,products=[tag,product]) for g,(topic,tag,_),product in zip(GUIDES,bridges,['Cipi','Cipi','Cipi','Boogle','Mario'])]
+]
+
 
 base = 'https://deploying.it/'
 urls = []
@@ -90,7 +107,9 @@ def page(slug,title,desc,body,kind='home',index=None):
     graph=[site,webpage]
     if slug:
         trail=[('Home',base)]
-        if is_guide:
+        if is_guide and index is None:
+            trail.append(('Guides',base+'guides/'))
+        elif is_guide:
             trail.append((tools[index][1],base+tools[index][0]+'/'))
         trail.append((name,url))
         crumbs={'@type':'BreadcrumbList','@id':url+'#breadcrumbs','itemListElement':[
@@ -106,6 +125,10 @@ def page(slug,title,desc,body,kind='home',index=None):
                 'isAccessibleForFree':True,'offers':{'@type':'Offer','price':'0','priceCurrency':'USD'}})
         else:
             entity.update({'@type':'TechArticle' if is_guide else 'CollectionPage','headline':headline,'isAccessibleForFree':True})
+        if slug=='guides':
+            entity['mainEntity']={'@type':'ItemList','numberOfItems':len(catalog),'itemListElement':[
+                {'@type':'ListItem','position':pos,'name':entry['title'],'url':base+'guides/'+entry['slug']+'/'}
+                for pos,entry in enumerate(catalog,1)]}
         graph.append(entity)
         webpage['mainEntity']={'@id':entity['@id']}
     else:
@@ -155,7 +178,7 @@ def guide_link(g):
     return f'<a href="/guides/{g["slug"]}/">{escape(g["title"])}</a>'
 
 stack_links=''.join(f'<a href="/stacks/{stack_key(t[0])}/">{t[0]}</a>' for t in STACKS)
-guide_list='<a href="/guides/cipi-deployment/">Deploy to Cipi with GitHub Actions</a><a href="/guides/zero-downtime/">Zero-downtime deployment examples</a><a href="/pipelines/">Browse all CI/CD pipelines</a>'+''.join(guide_link(g) for g in GUIDES)
+guide_list=''.join(guide_link(g) for g in catalog[:2]+[new_articles[i] for i in [1,8,12]])+f'<a class="browse" href="/guides/">Browse all {len(catalog)} guides</a>'
 cards=''.join(f'<a class="card" href="/{t[0]}/">{icon(i)}<h3>{t[1]}</h3><p>{t[2]}</p></a>' for i,t in enumerate(tools))
 page('','PHP Deployment Tools & CI/CD Pipelines','Build PHP 8.6 deployment pipelines for Laravel, Symfony and WordPress. Generate Dockerfiles, Compose stacks and GitHub Actions for Cipi, Go, Rust and frontend apps.',f'''
 <section class="hero"><div class="wrap">
@@ -192,9 +215,9 @@ for i,(slug,name,short,file,desc,help,docs) in enumerate(tools):
 <div class="crumb"><a href="/">Home</a> / <a href="/{slug}/">{name}</a> / Guide</div>
 <h1>{escape(g['title'])}</h1>
 <p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
-<p>{g['intro']}</p>{g['content']}
+<p>{g['intro']}</p>{g['content']}<p>{inline(bridges[i][2])}</p>
 <a class="primary" href="/{slug}/">Open {name}</a>
-<aside><h2>Related deployment guides</h2>{''.join(guide_link(other) for other in GUIDES if other!=g)}</aside>
+<aside><h2>Related deployment guides</h2><a href="/guides/">All deployment guides</a>{''.join(guide_link(other) for other in GUIDES if other!=g)}</aside>
 </article>''',kind='guide',index=i)
 for stack,title,desc,start,routing,command,verify,ref in STACKS:
     key=stack_key(stack)
@@ -220,5 +243,10 @@ for slug,title,desc,source in [
     page('guides/'+slug,title,desc,f"""<article class="wrap reading"><div class="crumb"><a href="/">Home</a> / <a href="/github-actions-generator/">GitHub Actions Generator</a> / Guide</div><h1>{title}</h1>
     <p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>{Path(source).read_text()}
     <a class="primary" href="/pipelines/">Explore all pipelines</a></article>""",kind='guide',index=2)
+page('guides','Deployment Guides for PHP, Laravel & DevOps',
+    'Search practical deployment guides on PHP, Cipi, Laravel, CI/CD, storage, backups, monitoring and incident recovery. Find commands and editable workflows.',
+    library_html(catalog),kind='library')
+for entry in new_articles:
+    page('guides/'+entry['slug'],entry['title'],entry['description'],article_html(entry,catalog),kind='guide')
 Path('404.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Not found | Deploying.it</title><link rel="stylesheet" href="/style.css"><main class="wrap workspace"><h1>Page not found.</h1><a class="primary" href="/">Explore tools</a></main></html>')
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')

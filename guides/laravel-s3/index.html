@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move Laravel Uploads from S3Mock to Johnny | Deploying.it</title>
+<meta name="description" content="Test Laravel file uploads locally, map an S3-compatible endpoint in staging and verify private access, checksums and signed URLs before moving traffic.">
+<link rel="canonical" href="https://deploying.it/guides/laravel-s3/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/laravel-s3/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Move Laravel Uploads from S3Mock to Johnny">
+<meta property="og:description" content="Test Laravel file uploads locally, map an S3-compatible endpoint in staging and verify private access, checksums and signed URLs before moving traffic.">
+<meta property="og:image" content="https://deploying.it/share/laravel-s3.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Move Laravel Uploads from S3Mock to Johnny. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Move Laravel Uploads from S3Mock to Johnny">
+<meta name="twitter:description" content="Test Laravel file uploads locally, map an S3-compatible endpoint in staging and verify private access, checksums and signed URLs before moving traffic.">
+<meta name="twitter:image" content="https://deploying.it/share/laravel-s3.png">
+<meta name="twitter:image:alt" content="Deploying.it — Move Laravel Uploads from S3Mock to Johnny. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/laravel-s3/#page",
+      "url": "https://deploying.it/guides/laravel-s3/",
+      "name": "Move Laravel Uploads from S3Mock to Johnny",
+      "description": "Test Laravel file uploads locally, map an S3-compatible endpoint in staging and verify private access, checksums and signed URLs before moving traffic.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/laravel-s3.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/laravel-s3/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/laravel-s3/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/laravel-s3/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://deploying.it/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Move Laravel Uploads from S3Mock to Johnny",
+          "item": "https://deploying.it/guides/laravel-s3/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/laravel-s3/#main",
+      "url": "https://deploying.it/guides/laravel-s3/",
+      "name": "Move Laravel Uploads from S3Mock to Johnny",
+      "description": "Test Laravel file uploads locally, map an S3-compatible endpoint in staging and verify private access, checksums and signed URLs before moving traffic.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/laravel-s3.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/laravel-s3/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Move Laravel Uploads from S3Mock to Johnny",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+<script defer src="/family.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Data &amp; storage</div>
+<h1>Move Laravel Uploads from S3Mock to Johnny</h1>
+<p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
+<p>A local upload test can pass while production fails on bucket routing, permissions or a signed URL. Use the same application-level test with two sets of configuration.</p><div class="contents"><strong>On this page</strong><a href="#exercise-the-local-disk">Exercise the local disk</a><a href="#configure-staging-storage">Configure staging storage</a><a href="#prove-the-round-trip">Prove the round trip</a></div>
+<h2 id="exercise-the-local-disk">Exercise the local disk</h2><p>Open the full Laravel Compose preset. Install the S3 adapter in the application and commit the dependency changes. Start Compose and wait for the local uploads bucket to appear.</p><pre tabindex="0"><code>composer require league/flysystem-aws-s3-v3
+docker compose config --quiet
+docker compose up --build -d</code></pre><p>The app container reaches S3Mock at http://storage:9090. That name belongs to the Compose network. A browser outside the network cannot use it to download an object directly.</p><h2 id="configure-staging-storage">Configure staging storage</h2><p>Create a private staging bucket in <a href="https://johnny.web.ap.it/">Johnny</a> and a key restricted to the operations your app needs. Copy the provider’s region and endpoint into the variables read by config/filesystems.php. A standard Laravel configuration commonly reads AWS_ENDPOINT. Some SDK examples use AWS_ENDPOINT_URL. Confirm which one the running app uses.</p><h2 id="prove-the-round-trip">Prove the round trip</h2><p>Upload a non-sensitive fixture with a unique key, read it back and compare the bytes. Confirm an anonymous request cannot read the private object. If your app issues temporary links, open one from a separate browser and verify it expires. Keep the previous disk readable until older records have migrated.</p>
+<a class="primary" href="/docker-compose-generator/#laravel-full">Generate the local S3 stack</a>
+<aside><h2>Related guides</h2><a href="/guides/restore-drill/">Run a MariaDB Restore Drill Before a Release</a><a href="/guides/safe-migrations/">Change a Database Column Across Two Releases</a><a href="/guides/redis-release/">Change Redis Cache Formats Without Breaking Sessions</a><a href="/guides/">All deployment guides</a></aside></article></main><section class="family" data-family aria-labelledby="family-title"><div class="wrap">
+<div class="family-head"><div><div class="tag">The family · 18 projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
+<ul class="family-list">
+<li><a href="https://cipi.sh/" data-id="cipi" style="--fam:#5b6b52;--tile:#F2F4F1"><img src="/family/cipi.svg" alt="" width="30" height="30" loading="lazy"><span>Cipi</span> <small>The self-hosted deploy platform for Laravel and PHP</small></a></li>
+<li><a href="https://desktop.cipi.sh/" data-id="desktop" style="--fam:#84cc16;--tile:#0d1310"><img src="/family/desktop.svg" alt="" width="30" height="30" loading="lazy"><span>Cipi Desktop</span> <small>Local PHP development on .test, for macOS and Linux</small></a></li>
+<li><a href="https://larapilot.web.ap.it/" data-id="larapilot" style="--fam:#fde047;--tile:#0a0a0a"><img src="/family/larapilot.svg" alt="" width="30" height="30" loading="lazy"><span>Larapilot</span> <small>Spec-driven AI development for Laravel</small></a></li>
+<li><a href="https://partitura.web.ap.it/" data-id="partitura" style="--fam:#8fd3ff;--tile:#0a0a0a"><img src="/family/partitura.svg" alt="" width="30" height="30" loading="lazy"><span>Partitura</span> <small>Spec-driven AI development for Symfony</small></a></li>
+<li><a href="https://studio.web.ap.it/" data-id="studio" style="--fam:#a3e635;--tile:#111a08"><img src="/family/studio.svg" alt="" width="30" height="30" loading="lazy"><span>Studio</span> <small>Your whole studio on one server</small></a></li>
+<li><a href="https://hub.web.ap.it/" data-id="hub" style="--fam:#818cf8;--tile:#12122b"><img src="/family/hub.svg" alt="" width="30" height="30" loading="lazy"><span>Hub</span> <small>A private Git platform for PHP teams</small></a></li>
+<li><a href="https://johnny.web.ap.it/" data-id="johnny" style="--fam:#fb923c;--tile:#12151c"><img src="/family/johnny.svg" alt="" width="30" height="30" loading="lazy"><span>Johnny</span> <small>S3-compatible storage on your own VPS</small></a></li>
+<li><a href="https://mario.web.ap.it/" data-id="mario" style="--fam:#f87171;--tile:#1a1012"><img src="/family/mario.svg" alt="" width="30" height="30" loading="lazy"><span>Mario</span> <small>Your own MariaDB server, with a panel and an API</small></a></li>
+<li><a href="https://checkin.web.ap.it/" data-id="checkin" style="--fam:#ec4899;--tile:#1f0a16"><img src="/family/checkin.svg" alt="" width="30" height="30" loading="lazy"><span>Checkin</span> <small>One account and single sign-on for every app</small></a></li>
+<li><a href="https://checkpoint.web.ap.it/" data-id="checkpoint" style="--fam:#c41e3a;--tile:#ffffff"><img src="/family/checkpoint.svg" alt="" width="30" height="30" loading="lazy"><span>Checkpoint</span> <small>A Laravel security scanner in one Artisan command</small></a></li>
+<li><a href="https://hackly.web.ap.it/" data-id="hackly" style="--fam:#d946ef;--tile:#151820"><img src="/family/hackly.svg" alt="" width="30" height="30" loading="lazy"><span>Hackly</span> <small>Scan your domains and code, triage, prove it</small></a></li>
+<li><a href="https://boogle.web.ap.it/" data-id="boogle" style="--fam:#8b5cf6;--tile:#0a0a0a"><img src="/family/boogle.svg" alt="" width="30" height="30" loading="lazy"><span>Boogle</span> <small>Exceptions and uptime of your Laravel apps</small></a></li>
+<li><a href="https://conn.web.ap.it/" data-id="conn" style="--fam:#2dd4a0;--tile:#0b1f1c"><img src="/family/conn.svg" alt="" width="30" height="30" loading="lazy"><span>Conn</span> <small>SSH connections by alias, from one Bash script</small></a></li>
+<li><a href="https://indiestats.web.ap.it/" data-id="indiestats" style="--fam:#2dd4bf;--tile:#0c1929"><img src="/family/indiestats.svg" alt="" width="30" height="30" loading="lazy"><span>IndieStats</span> <small>Privacy-friendly web analytics, no cookies</small></a></li>
+<li><a href="https://newsletter.web.ap.it/" data-id="newsletter" style="--fam:#3b82f6;--tile:#10161f"><img src="/family/newsletter.svg" alt="" width="30" height="30" loading="lazy"><span>Newsletter</span> <small>Email newsletters, automations and A/B tests</small></a></li>
+<li><a href="https://misterdev.it/" data-id="misterdev" style="--fam:#8eabc4;--tile:#14202b"><img src="/family/misterdev.svg" alt="" width="30" height="30" loading="lazy"><span>Mister Dev</span> <small>Free tools, website checks and guides for developers</small></a></li>
+<li><a href="https://127001.it/" data-id="local" style="--fam:#b49aff;--tile:#090a14"><img src="/family/local.svg" alt="" width="30" height="30" loading="lazy"><span>127001.it</span> <small>Real subdomains on localhost, with no hosts file</small></a></li>
+<li><a href="https://deploying.it/" data-id="deploying" aria-current="page" style="--fam:#b0fa49;--tile:#090c0f"><img src="/family/deploying.svg" alt="" width="30" height="30" loading="lazy"><span>Deploying.it</span> <small>Free generators for Docker, Nginx and CI/CD pipelines</small></a></li>
+</ul></div></section><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

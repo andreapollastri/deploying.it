@@ -109,7 +109,7 @@
 
 <script defer src="/nav.js"></script>
 <script defer src="/family.js"></script>
-</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/guides/">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
 <div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / Guide</div>
 <h1>Connect a Docker Compose App to a Database</h1>
 <p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
@@ -126,9 +126,9 @@ docker compose ps</code></pre>
 <h2>Keep data through rebuilds</h2>
 <p>The named db_data volume outlives a container. Changing an initialization password in .env will not rotate an existing database password. Rotate it inside the database and then update the app settings. Avoid the volume removal flag when stopping a stack with data you need.</p>
 <h2>Serve a separate frontend</h2>
-<p>For a Go, Rust, Python or Node.js backend, enable the frontend option and put the built site in frontend/dist. Nginx falls back to index.html for client routes and forwards /api/ to the backend without stripping the prefix. Test a deep link and an API request separately.</p>
+<p>For a Go, Rust, Python or Node.js backend, enable the frontend option and put the built site in frontend/dist. Nginx falls back to index.html for client routes and forwards /api/ to the backend without stripping the prefix. Test a deep link and an API request separately.</p><p>Before moving a MariaDB workload to <a href="https://mario.web.ap.it/">Mario</a>, test an export and restore with the same character set, collation and SQL mode.</p>
 <a class="primary" href="/docker-compose-generator/">Open Docker Compose Generator</a>
-<aside><h2>Related deployment guides</h2><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a></aside>
+<aside><h2>Related deployment guides</h2><a href="/guides/">All deployment guides</a><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a></aside>
 </article></main><section class="family" data-family aria-labelledby="family-title"><div class="wrap">
 <div class="family-head"><div><div class="tag">The family · 18 projects</div><h2 id="family-title">Tools for Laravel and PHP teams, made to work together<span class="lime">.</span></h2></div></div>
 <ul class="family-list">
