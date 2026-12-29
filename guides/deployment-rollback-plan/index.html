@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Deployment Rollback Plan with a Release Template | Deploying.it</title>
+<meta name="description" content="Write a rollback plan with an owner, measurable triggers, database compatibility checks and a recovery test. Copy a release template for your next deploy.">
+<link rel="canonical" href="https://deploying.it/guides/deployment-rollback-plan/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/deployment-rollback-plan/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="A Deployment Rollback Plan with a Release Template">
+<meta property="og:description" content="Write a rollback plan with an owner, measurable triggers, database compatibility checks and a recovery test. Copy a release template for your next deploy.">
+<meta property="og:image" content="https://deploying.it/share/deployment-rollback-plan.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — A Deployment Rollback Plan with a Release Template. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Deployment Rollback Plan with a Release Template">
+<meta name="twitter:description" content="Write a rollback plan with an owner, measurable triggers, database compatibility checks and a recovery test. Copy a release template for your next deploy.">
+<meta name="twitter:image" content="https://deploying.it/share/deployment-rollback-plan.png">
+<meta name="twitter:image:alt" content="Deploying.it — A Deployment Rollback Plan with a Release Template. A pixel art rocket and an alien in a flying saucer.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/deployment-rollback-plan/#page",
+      "url": "https://deploying.it/guides/deployment-rollback-plan/",
+      "name": "A Deployment Rollback Plan with a Release Template",
+      "description": "Write a rollback plan with an owner, measurable triggers, database compatibility checks and a recovery test. Copy a release template for your next deploy.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/deployment-rollback-plan.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/deployment-rollback-plan/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/deployment-rollback-plan/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/deployment-rollback-plan/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Production Checklist",
+          "item": "https://deploying.it/production-checklist/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "A Deployment Rollback Plan with a Release Template",
+          "item": "https://deploying.it/guides/deployment-rollback-plan/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/deployment-rollback-plan/#main",
+      "url": "https://deploying.it/guides/deployment-rollback-plan/",
+      "name": "A Deployment Rollback Plan with a Release Template",
+      "description": "Write a rollback plan with an owner, measurable triggers, database compatibility checks and a recovery test. Copy a release template for your next deploy.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/deployment-rollback-plan.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/deployment-rollback-plan/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "A Deployment Rollback Plan with a Release Template",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/production-checklist/">Production Checklist</a> / Guide</div>
+<h1>A Deployment Rollback Plan with a Release Template</h1>
+<p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
+<p>A useful rollback plan tells the person on call when to stop a rollout, which artifact to restore and how to prove the service recovered.</p><h2>Record the last known good release</h2>
+<p>Before changing production, record the running image digest or artifact checksum, the matching configuration revision and the database schema version. Verify the artifact can still be fetched. A branch name alone cannot identify the exact build.</p>
+<h2>Copy this release template</h2>
+<pre><code>Service and environment:
+Release owner and backup:
+Candidate artifact:
+Previous artifact and config revision:
+Database compatibility:
+Dashboard and baseline:
+Stop condition and observation window:
+Rollback procedure and estimated duration:
+Verification request and expected result:
+Incident channel:</code></pre>
+<p>Store this record with the release. Link to the runbook that contains the tested command for your platform. Never paste passwords or access tokens into the record.</p>
+<h2>Agree on a stop condition</h2>
+<p>For example, a checkout service might pause a rollout if payment failures exceed 2% for five minutes with at least 100 attempts. That is an illustration. Choose thresholds from your normal traffic and error budget. On a low-volume service, add a synthetic transaction so a lack of traffic cannot look like success.</p>
+<h2>Check whether the old binary can still run</h2>
+<p>Rehearse the downgrade against a staging copy of the migrated schema. If a column was removed, the previous version might fail immediately. Prefer adding the replacement column first, migrating data and retiring the old column in a later release. If compatibility is lost, prepare a forward fix and involve the database owner before changing data.</p>
+<h2>Verify recovery</h2>
+<p>Run the same read and write checks you captured before release. Compare errors, latency and queue depth with the baseline. Record the restored version and recovery time, then update the <a href="/production-checklist/">production checklist</a> for the next release.</p>
+<a class="primary" href="/production-checklist/">Open Production Checklist</a>
+<aside><h2>Related deployment guides</h2><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
+</article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

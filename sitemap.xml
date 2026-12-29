@@ -1,7 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://deploying.it/</loc></url>
-<url><loc>https://deploying.it/dockerfile-generator/</loc></url>
-<url><loc>https://deploying.it/nginx-config-generator/</loc></url>
-<url><loc>https://deploying.it/github-actions-generator/</loc></url>
-<url><loc>https://deploying.it/production-checklist/</loc></url>
+  <url><loc>https://deploying.it/</loc></url>
+  <url><loc>https://deploying.it/dockerfile-generator/</loc></url>
+  <url><loc>https://deploying.it/guides/nodejs-dockerfile/</loc></url>
+  <url><loc>https://deploying.it/nginx-config-generator/</loc></url>
+  <url><loc>https://deploying.it/guides/nginx-reverse-proxy/</loc></url>
+  <url><loc>https://deploying.it/github-actions-generator/</loc></url>
+  <url><loc>https://deploying.it/guides/github-actions-docker-ghcr/</loc></url>
+  <url><loc>https://deploying.it/production-checklist/</loc></url>
+  <url><loc>https://deploying.it/guides/deployment-rollback-plan/</loc></url>
+  <url><loc>https://deploying.it/docker-compose-generator/</loc></url>
+  <url><loc>https://deploying.it/guides/docker-compose-database/</loc></url>
+  <url><loc>https://deploying.it/stacks/laravel/</loc></url>
+  <url><loc>https://deploying.it/stacks/wordpress/</loc></url>
+  <url><loc>https://deploying.it/stacks/symfony/</loc></url>
+  <url><loc>https://deploying.it/stacks/php/</loc></url>
+  <url><loc>https://deploying.it/stacks/rust/</loc></url>
+  <url><loc>https://deploying.it/stacks/go/</loc></url>
+  <url><loc>https://deploying.it/stacks/lemp/</loc></url>
 </urlset>

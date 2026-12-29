@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publish Docker Images to GHCR with GitHub Actions | Deploying.it</title>
+<meta name="description" content="Build Docker images on pull requests and publish commit-tagged images to GitHub Container Registry on push. Check token permissions and verify the image.">
+<link rel="canonical" href="https://deploying.it/guides/github-actions-docker-ghcr/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/github-actions-docker-ghcr/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Publish Docker Images to GHCR with GitHub Actions">
+<meta property="og:description" content="Build Docker images on pull requests and publish commit-tagged images to GitHub Container Registry on push. Check token permissions and verify the image.">
+<meta property="og:image" content="https://deploying.it/share/github-actions-docker-ghcr.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Publish Docker Images to GHCR with GitHub Actions. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Publish Docker Images to GHCR with GitHub Actions">
+<meta name="twitter:description" content="Build Docker images on pull requests and publish commit-tagged images to GitHub Container Registry on push. Check token permissions and verify the image.">
+<meta name="twitter:image" content="https://deploying.it/share/github-actions-docker-ghcr.png">
+<meta name="twitter:image:alt" content="Deploying.it — Publish Docker Images to GHCR with GitHub Actions. A pixel art rocket and an alien in a flying saucer.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/github-actions-docker-ghcr/#page",
+      "url": "https://deploying.it/guides/github-actions-docker-ghcr/",
+      "name": "Publish Docker Images to GHCR with GitHub Actions",
+      "description": "Build Docker images on pull requests and publish commit-tagged images to GitHub Container Registry on push. Check token permissions and verify the image.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/github-actions-docker-ghcr.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/github-actions-docker-ghcr/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/github-actions-docker-ghcr/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/github-actions-docker-ghcr/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GitHub Actions Generator",
+          "item": "https://deploying.it/github-actions-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Publish Docker Images to GHCR with GitHub Actions",
+          "item": "https://deploying.it/guides/github-actions-docker-ghcr/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/github-actions-docker-ghcr/#main",
+      "url": "https://deploying.it/guides/github-actions-docker-ghcr/",
+      "name": "Publish Docker Images to GHCR with GitHub Actions",
+      "description": "Build Docker images on pull requests and publish commit-tagged images to GitHub Container Registry on push. Check token permissions and verify the image.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/github-actions-docker-ghcr.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/github-actions-docker-ghcr/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Publish Docker Images to GHCR with GitHub Actions",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/github-actions-generator/">GitHub Actions Generator</a> / Guide</div>
+<h1>Publish Docker Images to GHCR with GitHub Actions</h1>
+<p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
+<p>A pull request should prove that the image builds. Publishing belongs in a separate job that runs after a successful check on a trusted branch.</p><h2>Choose a trusted branch</h2>
+<p>In the <a href="/github-actions-generator/">GitHub Actions generator</a>, select Docker, enter your release branch, and enable pull requests and GHCR publishing. Put ci.yml in <code>.github/workflows/</code> and keep the Dockerfile in the repository root. Protect the release branch with reviews and required checks.</p>
+<h2>Read the permission boundary</h2>
+<p>The check job only needs read access to repository contents. The publish job depends on that check and receives package write permission. Its relevant fields look like this:</p>
+<pre><code>publish:
+  if: github.event_name == 'push'
+  needs: check
+  permissions:
+    contents: read
+    packages: write</code></pre>
+<p>This excerpt belongs under jobs in the complete workflow. The push branch filter is in the event definition. Keep both controls. Never run untrusted pull request code with a publishing token.</p>
+<h2>Verify the package</h2>
+<p>Open a pull request first. Check that the build succeeds and the publish job is skipped. After merging, inspect the push run. The generator lowercases the repository name and uses the full commit SHA as the image tag. From an up-to-date checkout of that exact commit, replace the example repository below:</p>
+<pre><code>image="ghcr.io/owner/repository:$(git rev-parse HEAD)"
+docker pull "$image"
+docker image inspect "$image" --format '{{index .RepoDigests 0}}'</code></pre>
+<p>For private packages, authenticate with a credential allowed to read that package. Record the returned digest in the release log. Tags can move, so a digest identifies the exact image for a <a href="/guides/deployment-rollback-plan/">rollback plan</a>.</p>
+<h2>Diagnose a denied push</h2>
+<p>Check organization policy, the effective job permissions and the package’s Actions access settings. An existing package may be attached to a different repository. Grant only the intended repository access before retrying.</p>
+<a class="primary" href="/github-actions-generator/">Open GitHub Actions Generator</a>
+<aside><h2>Related deployment guides</h2><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
+</article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

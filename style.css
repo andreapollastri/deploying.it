@@ -585,3 +585,164 @@ button:disabled {
     transition: none !important;
   }
 }
+.crumb,
+.byline {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.crumb a,
+.guidelist a,
+.reading a:not(.primary) {
+  color: var(--lime);
+}
+.crumb a:hover,
+.guidelist a:hover,
+.reading a:not(.primary):hover,
+.guide a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.guidelist,
+.reading aside {
+  display: grid;
+  gap: 16px;
+}
+.guide h2:not(:first-child),
+.reading h2 {
+  margin: 2em 0 0.65em;
+  letter-spacing: -0.03em;
+}
+.guide a + p {
+  margin-top: 10px;
+}
+.reading {
+  max-width: 780px;
+  padding: 48px 0 76px;
+  overflow-wrap: anywhere;
+}
+.reading h1 {
+  font-size: clamp(2.35rem, 5vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+.reading h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+.reading p:not(.byline) {
+  font-size: 1.09rem;
+  line-height: 1.8;
+  color: #c6cfd1;
+}
+.reading p,
+.reading pre {
+  margin: 18px 0;
+}
+.reading pre {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.reading p code {
+  color: #defbb9;
+  font-size: 0.95em;
+}
+.reading .primary {
+  width: fit-content;
+  margin-top: 30px;
+}
+.reading aside {
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+.reading aside h2 {
+  font-size: 1.35rem;
+}
+@media (min-width: 761px) and (max-width: 950px) {
+  .links {
+    gap: 15px;
+    margin-right: 0;
+    font-size: 0.88rem;
+  }
+}
+@media (scripting: none) {
+  .bar button,
+  .downloads,
+  #menu {
+    display: none;
+  }
+  .links {
+    display: flex;
+    position: static;
+    flex-wrap: wrap;
+    padding: 6px;
+    gap: 10px;
+  }
+  nav {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  .git {
+    display: none;
+  }
+}
+.stacks,
+#filelist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.stacks {
+  margin: 28px 0 42px;
+}
+#tools .stacks {
+  margin-bottom: 0;
+}
+.stacks strong {
+  margin-right: 8px;
+}
+.stacks a,
+#filelist button {
+  font-size: 0.92rem;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #354046;
+  background: var(--panel);
+}
+.stacks a:hover,
+#filelist button[aria-pressed="true"] {
+  color: var(--lime);
+  border-color: #84b545;
+}
+#filelist:not(:empty) {
+  padding: 0 18px 16px;
+  gap: 6px;
+}
+#filelist button {
+  font: 0.85rem var(--mono);
+  padding: 6px 9px;
+}
+.c4 {
+  color: #c3fd70;
+}
+@media (min-width: 1151px) {
+  .cards {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .card {
+    grid-column: span 2;
+  }
+  .card:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+@media (min-width: 571px) and (max-width: 1150px) {
+  .card:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 570px) {
+  .stacks strong {
+    width: 100%;
+  }
+}

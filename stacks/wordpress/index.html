@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress with Nginx, PHP-FPM and MySQL | Deploying.it</title>
+<meta name="description" content="Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.">
+<link rel="canonical" href="https://deploying.it/stacks/wordpress/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/stacks/wordpress/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="WordPress with Nginx, PHP-FPM and MySQL">
+<meta property="og:description" content="Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.">
+<meta property="og:image" content="https://deploying.it/share/wordpress.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — WordPress with Nginx, PHP-FPM and MySQL. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WordPress with Nginx, PHP-FPM and MySQL">
+<meta name="twitter:description" content="Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.">
+<meta name="twitter:image" content="https://deploying.it/share/wordpress.png">
+<meta name="twitter:image:alt" content="Deploying.it — WordPress with Nginx, PHP-FPM and MySQL. A pixel art rocket and an alien in a flying saucer.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/stacks/wordpress/#page",
+      "url": "https://deploying.it/stacks/wordpress/",
+      "name": "WordPress with Nginx, PHP-FPM and MySQL",
+      "description": "Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/wordpress.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/stacks/wordpress/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/stacks/wordpress/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/stacks/wordpress/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docker Compose Generator",
+          "item": "https://deploying.it/docker-compose-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "WordPress with Nginx, PHP-FPM and MySQL",
+          "item": "https://deploying.it/stacks/wordpress/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/stacks/wordpress/#main",
+      "url": "https://deploying.it/stacks/wordpress/",
+      "name": "WordPress with Nginx, PHP-FPM and MySQL",
+      "description": "Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/wordpress.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/stacks/wordpress/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "WordPress with Nginx, PHP-FPM and MySQL",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / WordPress</div>
+<h1>WordPress with Nginx, PHP-FPM and MySQL</h1><p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.</p>
+<h2>Generate files for WordPress</h2><div class="stacks"><a href="/dockerfile-generator/#wordpress">Dockerfile Generator</a><a href="/nginx-config-generator/#wordpress">Nginx Config Generator</a><a href="/github-actions-generator/#wordpress">GitHub Actions Generator</a><a href="/docker-compose-generator/#wordpress">Docker Compose Generator</a></div>
+<h2>Prepare the application</h2><p>For a fresh site, start with the Compose ZIP. It uses the official WordPress PHP-FPM image and a shared volume for core files, themes and uploads. The standalone Dockerfile is a separate option for projects that bundle their own wp-content directory.</p>
+<h2>Connect the services</h2><p>The Nginx server needs the same file paths as PHP-FPM. The WordPress preset forwards permalinks to index.php and blocks PHP execution in uploads. Verify that media files load and a post opens by its permalink.</p>
+<h2>Verify the setup</h2><pre><code>docker compose exec app php -l /var/www/html/wp-config.php</code></pre><p>Run the check after WordPress has initialized. Back up the WordPress volume and database together. The Actions preset checks PHP syntax in tracked files. Use a staging installation to test plugin activation and updates.</p>
+<p><a href="https://developer.wordpress.org/advanced-administration/server/web-server/nginx/">Read the official documentation</a></p>
+<aside><h2>Before you ship</h2><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Dockerize a Node.js App with npm | Deploying.it</title>
+<meta name="description" content="Build a Node.js image with a lockfile, run it as a non-root user and test the container locally. Diagnose port errors and missing build dependencies.">
+<link rel="canonical" href="https://deploying.it/guides/nodejs-dockerfile/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/nodejs-dockerfile/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="How to Dockerize a Node.js App with npm">
+<meta property="og:description" content="Build a Node.js image with a lockfile, run it as a non-root user and test the container locally. Diagnose port errors and missing build dependencies.">
+<meta property="og:image" content="https://deploying.it/share/nodejs-dockerfile.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — How to Dockerize a Node.js App with npm. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Dockerize a Node.js App with npm">
+<meta name="twitter:description" content="Build a Node.js image with a lockfile, run it as a non-root user and test the container locally. Diagnose port errors and missing build dependencies.">
+<meta name="twitter:image" content="https://deploying.it/share/nodejs-dockerfile.png">
+<meta name="twitter:image:alt" content="Deploying.it — How to Dockerize a Node.js App with npm. A pixel art rocket and an alien in a flying saucer.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/nodejs-dockerfile/#page",
+      "url": "https://deploying.it/guides/nodejs-dockerfile/",
+      "name": "How to Dockerize a Node.js App with npm",
+      "description": "Build a Node.js image with a lockfile, run it as a non-root user and test the container locally. Diagnose port errors and missing build dependencies.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/nodejs-dockerfile.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/nodejs-dockerfile/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/nodejs-dockerfile/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/nodejs-dockerfile/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Dockerfile Generator",
+          "item": "https://deploying.it/dockerfile-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to Dockerize a Node.js App with npm",
+          "item": "https://deploying.it/guides/nodejs-dockerfile/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/nodejs-dockerfile/#main",
+      "url": "https://deploying.it/guides/nodejs-dockerfile/",
+      "name": "How to Dockerize a Node.js App with npm",
+      "description": "Build a Node.js image with a lockfile, run it as a non-root user and test the container locally. Diagnose port errors and missing build dependencies.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/nodejs-dockerfile.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/nodejs-dockerfile/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "How to Dockerize a Node.js App with npm",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/dockerfile-generator/">Dockerfile Generator</a> / Guide</div>
+<h1>How to Dockerize a Node.js App with npm</h1>
+<p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
+<p>Start with a Node.js service that runs with npm start. The goal is to serve it on localhost port 8080 while it listens on port 3000 inside the container.</p><h2>Check the application contract</h2>
+<p>Run <code>npm ci</code> in a clean checkout. It needs a committed package-lock.json that agrees with package.json. If the command fails on your laptop, fix the lockfile before debugging Docker. Confirm the start script launches a long-running process.</p>
+<p>The server must listen on the container interface. For an Express app with an existing <code>app</code> instance, use:</p>
+<pre><code>const port = Number(process.env.PORT || 3000);
+app.listen(port, '0.0.0.0');</code></pre>
+<h2>Choose the right install step</h2>
+<p>In the <a href="/dockerfile-generator/">Dockerfile generator</a>, choose Node.js and match your project's Node version. For plain JavaScript, the default installs production dependencies only. For TypeScript, enable the build option so the compiler is available during <code>npm run build</code>. Set the start script to run the compiled entry point.</p>
+<p>Keep the generated .dockerignore beside the Dockerfile. It excludes local dependencies and common credential files. Add project-specific secret paths before you build. Docker can reuse the dependency layer when only application files change because it copies the manifests first.</p>
+<h2>Build and test on the loopback interface</h2>
+<pre><code>docker build -t my-api:local .
+docker run --rm --name my-api -p 127.0.0.1:8080:3000 my-api:local</code></pre>
+<p>In a second terminal, request a route that your app serves. If it has a health endpoint, try:</p>
+<pre><code>curl -i http://127.0.0.1:8080/health
+docker exec my-api id -u</code></pre>
+<p>Expect the application’s normal response and a nonzero user ID. A 404 means an HTTP server answered, so check the path. A refused connection calls for checking <code>docker logs my-api</code>, the port mapping and the bind address. Stop the test with <code>docker stop my-api</code>.</p>
+<h2>Connect a reverse proxy</h2>
+<p>If Nginx runs on that same host, use 8080 as its upstream port. The internal port 3000 is only reachable through the mapping in this example. Follow the <a href="/guides/nginx-reverse-proxy/">Nginx reverse proxy guide</a> to test routing.</p>
+<a class="primary" href="/dockerfile-generator/">Open Dockerfile Generator</a>
+<aside><h2>Related deployment guides</h2><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a><a href="/guides/docker-compose-database/">Connect a Docker Compose App to a Database</a></aside>
+</article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

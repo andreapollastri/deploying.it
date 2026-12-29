@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy Symfony with Docker, Nginx and PHP-FPM | Deploying.it</title>
+<meta name="description" content="Configure a Symfony production container and public directory, prepare the cache and validate the service container in GitHub Actions.">
+<link rel="canonical" href="https://deploying.it/stacks/symfony/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/stacks/symfony/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Deploy Symfony with Docker, Nginx and PHP-FPM">
+<meta property="og:description" content="Configure a Symfony production container and public directory, prepare the cache and validate the service container in GitHub Actions.">
+<meta property="og:image" content="https://deploying.it/share/symfony.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Deploy Symfony with Docker, Nginx and PHP-FPM. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deploy Symfony with Docker, Nginx and PHP-FPM">
+<meta name="twitter:description" content="Configure a Symfony production container and public directory, prepare the cache and validate the service container in GitHub Actions.">
+<meta name="twitter:image" content="https://deploying.it/share/symfony.png">
+<meta name="twitter:image:alt" content="Deploying.it — Deploy Symfony with Docker, Nginx and PHP-FPM. A pixel art rocket and an alien in a flying saucer.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/stacks/symfony/#page",
+      "url": "https://deploying.it/stacks/symfony/",
+      "name": "Deploy Symfony with Docker, Nginx and PHP-FPM",
+      "description": "Configure a Symfony production container and public directory, prepare the cache and validate the service container in GitHub Actions.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/symfony.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/stacks/symfony/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/stacks/symfony/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/stacks/symfony/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docker Compose Generator",
+          "item": "https://deploying.it/docker-compose-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Deploy Symfony with Docker, Nginx and PHP-FPM",
+          "item": "https://deploying.it/stacks/symfony/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/stacks/symfony/#main",
+      "url": "https://deploying.it/stacks/symfony/",
+      "name": "Deploy Symfony with Docker, Nginx and PHP-FPM",
+      "description": "Configure a Symfony production container and public directory, prepare the cache and validate the service container in GitHub Actions.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/symfony.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/stacks/symfony/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Deploy Symfony with Docker, Nginx and PHP-FPM",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / Symfony</div>
+<h1>Deploy Symfony with Docker, Nginx and PHP-FPM</h1><p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>Configure a Symfony production container and public directory, prepare the cache and validate the service container in GitHub Actions.</p>
+<h2>Generate files for Symfony</h2><div class="stacks"><a href="/dockerfile-generator/#symfony">Dockerfile Generator</a><a href="/nginx-config-generator/#symfony">Nginx Config Generator</a><a href="/github-actions-generator/#symfony">GitHub Actions Generator</a><a href="/docker-compose-generator/#symfony">Docker Compose Generator</a></div>
+<h2>Prepare the application</h2><p>Install dependencies from composer.lock and build web assets before creating the image. Commit the files generated by Symfony Flex. The Docker preset disables Composer plugins and scripts, so plan cache warmup and any project-specific release steps.</p>
+<h2>Connect the services</h2><p>Set APP_SECRET and confirm the Doctrine driver matches DATABASE_URL. Nginx sends the front controller to PHP-FPM and rejects other PHP paths. Keep var/ writable by the worker.</p>
+<h2>Verify the setup</h2><pre><code>docker compose exec --user www-data app php bin/console cache:warmup --env=prod</code></pre><p>If warmup fails, check required environment variables and service wiring. The workflow expects bin/phpunit and runs lint:container in the test environment. Provide any services needed by your test suite.</p>
+<p><a href="https://symfony.com/doc/current/deployment.html">Read the official documentation</a></p>
+<aside><h2>Before you ship</h2><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

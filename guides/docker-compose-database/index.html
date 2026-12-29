@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect a Docker Compose App to a Database | Deploying.it</title>
+<meta name="description" content="Connect an app to MySQL, MariaDB or PostgreSQL over the Compose network. Check database readiness, persistent volumes and local Nginx routing.">
+<link rel="canonical" href="https://deploying.it/guides/docker-compose-database/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/docker-compose-database/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Connect a Docker Compose App to a Database">
+<meta property="og:description" content="Connect an app to MySQL, MariaDB or PostgreSQL over the Compose network. Check database readiness, persistent volumes and local Nginx routing.">
+<meta property="og:image" content="https://deploying.it/share/docker-compose-database.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Connect a Docker Compose App to a Database. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Connect a Docker Compose App to a Database">
+<meta name="twitter:description" content="Connect an app to MySQL, MariaDB or PostgreSQL over the Compose network. Check database readiness, persistent volumes and local Nginx routing.">
+<meta name="twitter:image" content="https://deploying.it/share/docker-compose-database.png">
+<meta name="twitter:image:alt" content="Deploying.it — Connect a Docker Compose App to a Database. A pixel art rocket and an alien in a flying saucer.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/docker-compose-database/#page",
+      "url": "https://deploying.it/guides/docker-compose-database/",
+      "name": "Connect a Docker Compose App to a Database",
+      "description": "Connect an app to MySQL, MariaDB or PostgreSQL over the Compose network. Check database readiness, persistent volumes and local Nginx routing.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/docker-compose-database.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/docker-compose-database/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/docker-compose-database/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/docker-compose-database/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docker Compose Generator",
+          "item": "https://deploying.it/docker-compose-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Connect a Docker Compose App to a Database",
+          "item": "https://deploying.it/guides/docker-compose-database/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/docker-compose-database/#main",
+      "url": "https://deploying.it/guides/docker-compose-database/",
+      "name": "Connect a Docker Compose App to a Database",
+      "description": "Connect an app to MySQL, MariaDB or PostgreSQL over the Compose network. Check database readiness, persistent volumes and local Nginx routing.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/docker-compose-database.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/docker-compose-database/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Connect a Docker Compose App to a Database",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / Guide</div>
+<h1>Connect a Docker Compose App to a Database</h1>
+<p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p>
+<p>A web request enters through the published Nginx port. The app talks to a database over the private Compose network. Only the first connection needs a host port.</p><h2>Choose a database and prepare secrets</h2>
+<p>Choose a profile in the <a href="/docker-compose-generator/">Compose generator</a> and unpack the ZIP in a clean project directory. Merge existing files carefully. Copy .env.example to .env and create a different secret for each blank field. Use random hexadecimal passwords so the same values also work in connection URLs. Keep .env out of Git.</p>
+<pre><code>openssl rand -hex 32
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps</code></pre>
+<h2>Use the service name</h2>
+<p>Inside the app container, the host is <code>db</code>. MySQL and MariaDB listen on 3306 and PostgreSQL on 5432. The address 127.0.0.1 inside the app points back to the app itself. The web service is bound to the host loopback address so you can test it locally.</p>
+<h2>Wait for readiness</h2>
+<p>Check <code>docker compose logs db</code> if the health check fails. A healthy database can accept connections, but your schema may still be empty. Run the migrations for your project before testing any route that reads data.</p>
+<h2>Keep data through rebuilds</h2>
+<p>The named db_data volume outlives a container. Changing an initialization password in .env will not rotate an existing database password. Rotate it inside the database and then update the app settings. Avoid the volume removal flag when stopping a stack with data you need.</p>
+<h2>Serve a separate frontend</h2>
+<p>For a Go, Rust, Python or Node.js backend, enable the frontend option and put the built site in frontend/dist. Nginx falls back to index.html for client routes and forwards /api/ to the backend without stripping the prefix. Test a deep link and an API request separately.</p>
+<a class="primary" href="/docker-compose-generator/">Open Docker Compose Generator</a>
+<aside><h2>Related deployment guides</h2><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><a href="/guides/nginx-reverse-proxy/">How to Set Up an Nginx Reverse Proxy</a><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><a href="/guides/deployment-rollback-plan/">A Deployment Rollback Plan with a Release Template</a></aside>
+</article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>
