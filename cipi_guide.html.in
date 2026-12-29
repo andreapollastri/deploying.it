@@ -1,0 +1,55 @@
+<p>With <a href="https://cipi.sh/">Cipi</a>, you configure the app on your own server once. Then each release follows the same sequence. GitHub tests the code, Cipi pulls the configured branch and builds on the server, and the workflow checks the live URL. A Laravel API and a Nuxt frontend can share this routine even though they start in completely different ways.</p>
+<div class="stacks"><a href="#profile">App types</a><a href="#first">First release</a><a href="#secrets">GitHub setup</a><a href="#checkpoint">Checkpoint</a><a href="#services">Full stack</a><a href="#recovery">Recovery</a></div>
+<h2 id="profile">Pick a Cipi app type</h2>
+<p>Start with the <a href="https://cipi.sh/docs/quickstart">Cipi quickstart</a> on a dedicated, supported VPS. Review server access and backups before installation. Use a separate staging app and domain for the first run. The links below open editable GitHub Actions templates.</p>
+<h3>Laravel PHP</h3>
+<p>Use the default Laravel profile for Artisan, queues and scheduling. Start with <a href="/github-actions-generator/#laravel-stage">MySQL checks and staging</a>. When ready, switch to <a href="/github-actions-generator/#laravel-release">PHP 8.4–8.6 and a production deploy</a>. A single Cipi app runs the PHP version you selected for that app. A test matrix checks compatibility across versions.</p>
+<pre><code>sudo cipi app create --user=shop --domain=shop.example.com --php=8.6 --repository=git@github.com:acme/shop.git</code></pre>
+<p>Follow the <a href="https://cipi.sh/guides/deploy-laravel-ubuntu-vps">Laravel walkthrough</a> for repository access, environment settings and the first release. For queue-backed work, verify a job runs after the release, in addition to checking HTTP.</p>
+<h3>Symfony, WordPress and custom PHP</h3>
+<p>Choose <code>--symfony</code> for a <a href="https://cipi.sh/guides/deploy-symfony">Symfony release</a>. Check the production .env.local, Doctrine migration plan, asset build and Messenger workers. The <a href="/github-actions-generator/#symfony-prod">Symfony workflow</a> validates the test container and runs PHPUnit before asking Cipi to deploy.</p>
+<p>Choose <code>--wordpress</code> for <a href="https://cipi.sh/guides/wordpress-git-zero-downtime">WordPress from Git</a>. Keep uploads and wp-config.php persistent. The <a href="/github-actions-generator/#wp-release">WordPress pipeline</a> checks PHP syntax. Enable Composer and coding standards if the project includes them. A plugin-only repository needs a release process that places the plugin inside a site.</p>
+<p>For a <a href="/github-actions-generator/#php-site">plain PHP site</a>, choose <code>--custom</code> with a Git repository and point the document root at the public files. Custom updates can happen in place. If you need release history and atomic swaps, read <a href="https://cipi.sh/guides/zero-downtime-php-deploys">Cipi’s custom PHP release recipe</a> before going live. A LEMP workflow checks Compose in CI but deploys just the PHP project to Cipi.</p>
+<h3>Laravel Go and Laravel Rust</h3>
+<p>Both are beta profiles. Choose <code>--go</code> for <a href="/github-actions-generator/#laravel-go-release">Laravel Go</a> or <code>--rust</code> for <a href="/github-actions-generator/#laravel-rust-release">Laravel Rust</a>. Commit go.sum or Cargo.lock, include the production database driver and verify <code>/up</code> on the new binary. Cipi starts the new process alongside the old one before switching traffic.</p>
+<p>Read the <a href="https://cipi.sh/docs/laravel-go">Go app contract</a> and <a href="https://cipi.sh/docs/laravel-rust">Rust app contract</a>. An arbitrary Go or Rust server may use different arguments and health routes. Use the generic CI profiles for those projects.</p>
+<h3>Next.js, Nuxt, Vite and static files</h3>
+<pre><code>sudo cipi app create --user=web --domain=web.example.com --repository=git@github.com:acme/web.git --node=ssr --framework=next --node-version=24</code></pre>
+<p>Use <code>--framework=nuxt</code> for Nuxt. Match the lockfile, Node version and build command between GitHub and Cipi. Verify that a server-rendered route works after the switch. Try the <a href="/github-actions-generator/#nextjs-prod">Next.js</a> or <a href="/github-actions-generator/#nuxt-prod">Nuxt</a> workflow.</p>
+<p>For React or Vue with Vite choose <code>--node=spa --framework=vite</code>. Test a nested URL by reloading it directly. For Astro producing static HTML, choose <code>--node=static --output=dist</code>. A plain HTML repository with no build step can use a Git-backed custom app. Keep private files outside its document root. See <a href="https://cipi.sh/docs/node-apps">Node app modes</a> and <a href="https://cipi.sh/guides/custom-apps-php-static-cms">static hosting</a>.</p>
+<h2 id="first">Prove the first release manually</h2>
+<p>Replace the sample user and domain. Add the public deploy key that Cipi provides to the repository with read access. Configure application secrets on the server, point DNS at it and check the branch. Begin with a staging repository or a reviewed commit.</p>
+<pre><code>sudo cipi deploy shop
+sudo cipi ssl install shop
+curl -i https://shop.example.com/up</code></pre>
+<p>Choose a URL that returns HTTP 200 without a login or redirect. For static sites, a small health file can confirm that the web server is serving files. To check a release identity, expose a non-sensitive build identifier separately. The <a href="https://cipi.sh/docs/deploy">deploy reference</a> explains what happens on the host.</p>
+<h2 id="secrets">Connect GitHub Actions to the Cipi API</h2>
+<p>The <a href="https://cipi.sh/docs/ci-pipelines">official Cipi pipeline guide</a> covers SSH, the API and webhooks. The generated job uses the API, so GitHub does not need a privileged SSH key. Set up the Cipi API with HTTPS. Disable push-to-deploy webhooks for this app to prevent a release before checks finish.</p>
+<pre><code>sudo cipi api status
+sudo cipi api token create --name=ci-shop --abilities=deploy-manage</code></pre>
+<p>Limit the token’s scope and lifetime in accordance with your server policy. Store it immediately in GitHub. Under Settings → Environments create <code>staging</code> or <code>production</code> to match the workflow. Restrict deployment branches, protect workflow edits and require approval for production where available.</p>
+<dl>
+<dt>Secret · CIPI_API_URL</dt><dd>The HTTPS API origin, such as https://api.example.com, without /api.</dd>
+<dt>Secret · CIPI_API_TOKEN</dt><dd>The deploy token from Cipi. Use separate staging and production credentials.</dd>
+<dt>Variable · CIPI_APP</dt><dd>The app user, such as shop. This is the name used by sudo cipi deploy.</dd>
+<dt>Variable · HEALTH_URL</dt><dd>The full HTTPS URL that should return 200 after release.</dd>
+</dl>
+<p>Choose a <a href="/pipelines/">pipeline</a>, review the YAML and commit it as <code>.github/workflows/ci.yml</code>. Open a pull request. Confirm only checks run. Merge into the branch Cipi tracks. The deployment job checks that the tested SHA is still the branch tip, starts the deploy and waits for Cipi’s result.</p>
+<p>Cipi fetches the latest branch tip at build time. Another push between the tip check and the fetch can change what is deployed. For strict approval, use a protected release branch that advances only after checks pass and pause other promotions until verification finishes.</p>
+<h2 id="checkpoint">Why run Checkpoint before a Laravel PHP deploy?</h2>
+<p>Passing tests can coexist with a committed secret, a risky debug configuration or a dependency advisory. <a href="https://checkpoint.web.ap.it/">Checkpoint</a> reviews Laravel project files, configuration and dependencies through Artisan. A failing check gives CI an exit code of 1, so a deploy that depends on the check job stays blocked.</p>
+<pre><code>composer require --dev andreapollastri/checkpoint
+php artisan checkpoint:scan</code></pre>
+<p>Commit composer.json and composer.lock. The Laravel PHP templates install development dependencies on the runner. Start with normal mode and review warnings. For a stricter policy, enable <code>--fail-on-warn</code>. Give CI disposable settings only. Its local findings cannot confirm the live server configuration. Avoid sharing logs containing sensitive values.</p>
+<p>Checkpoint requires Laravel’s PHP runtime. The other PHP presets use linting or Composer checks and can run PHPUnit, PHPStan or WordPress Coding Standards when installed. Laravel Go and Laravel Rust run their native toolchains.</p>
+<h2 id="services">A Laravel store with MySQL, Redis, S3 and Elasticsearch</h2>
+<p>Start with the <a href="/docker-compose-generator/#laravel-full">full local Compose bundle</a>. Merge the sample environment with your local settings, generate a fresh development key and run <code>docker compose up --build</code>. The app connects to db, redis, storage and search on the Compose network. Install the Flysystem S3 adapter and map ELASTICSEARCH_HOST to the search client.</p>
+<p>Use the <a href="/github-actions-generator/#laravel-shop">matching integration workflow</a> to test with disposable services. Write a file to S3Mock, read it back, index a fixture and search for it. Check the queue and cache separately. S3Mock emulates a subset of S3. Test production policies and signed URLs with your provider before release.</p>
+<p>Provision the live database, storage, search and cache independently. Map the real endpoints and credentials in the server environment. A Cipi app deploy does not start Compose services. Keep local test credentials, unauthenticated search and mock storage out of production.</p>
+<h2 id="recovery">When a release fails</h2>
+<p><strong>CI failed.</strong> Read the first failing step. A matrix failure blocks the deploy until every selected version passes. For a missing Checkpoint command, check the committed lockfile and development dependencies.</p>
+<p><strong>The API denied access.</strong> Check the token scope, environment name and API origin. For a timeout, check the <a href="https://cipi.sh/docs/deploy-audit">deploy audit</a> before retrying. A request may have been accepted even when the runner lost its connection.</p>
+<p><strong>The build failed.</strong> Do not roll back automatically. On a release-based app the previous version may still be serving traffic. Inspect the active release first.</p>
+<p><strong>A completed release failed the HTTP check.</strong> Verify the route and inspect the app logs. For release-based apps with a known good previous release and compatible database schema, the recovery command is:</p>
+<pre><code>sudo cipi deploy shop --rollback</code></pre>
+<p>Repeat the smoke test. Database migrations and external writes require their own recovery procedure. For an in-place custom app, use the tested restore procedure instead. Keep a <a href="/guides/deployment-rollback-plan/">rollback plan</a> and review the <a href="/production-checklist/">release checklist</a> before each promotion.</p>

@@ -181,3 +181,40 @@ STACKS = [
  'docker compose config --quiet\ndocker compose exec web nginx -t\ndocker compose exec app php -v',
  'Run the last two commands after the stack starts. The LEMP workflow checks Compose interpolation with disposable placeholders and lints PHP. For release testing, add a database-backed request to your staging smoke tests.',
  'https://docs.docker.com/compose/')]
+
+STACKS += [
+("Laravel Go","Laravel Go CI and Blue/Green Deployment",
+"Test a Laravel Go app with Go modules, build its server binary and release with Cipi’s beta Go profile.",
+"Commit go.mod and go.sum. Build the binary from the application root. Register the database driver in the app before testing, so the build that CI checks matches the server.",
+"Provide APP_KEY, DATABASE_URL and APP_URL. The container binds SERVER_HOST to all interfaces. Cipi assigns each release its own loopback port and checks /up before switching.",
+"go mod verify\ngo test ./...\ngo build -o bin/app .",
+"Use --go for the beta Laravel Go profile. Check queue processing and scheduler ownership after a switch. PHP Artisan commands and Checkpoint do not run on the Go binary.",
+"https://cipi.sh/docs/laravel-go"),
+("Laravel Rust","Laravel Rust CI and Blue/Green Deployment",
+"Build a locked Cargo project, test Laravel Rust and deploy its binary with Cipi’s beta Rust app type.",
+"Commit Cargo.lock. Enable the database feature you need. Match the Cargo target name in the Docker generator and build any Inertia assets before packaging the runtime.",
+"Keep public files and resources next to the executable. Supply SERVER_HOST, SERVER_PORT, APP_URL, APP_KEY and DATABASE_URL at runtime. Start with PostgreSQL if the skeleton only includes its driver.",
+"cargo test --locked\ncargo build --locked --release --bins",
+"Use --rust and check /up on the candidate. Confirm the new process sees shared storage. If you have long-running workers, let old jobs finish before retiring them.",
+"https://cipi.sh/docs/laravel-rust")]
+for name,output,mode,tip in [
+    ('Next.js','.next/BUILD_ID','--node=ssr --framework=next','Use next start for the default server build. A standalone output needs its own entry point. Check image optimization and a server-rendered page.'),
+    ('Nuxt','.output/server/index.mjs','--node=ssr --framework=nuxt','Use the Nitro Node preset. Keep server secrets out of public runtime configuration and request a server route as well as a page.'),
+    ('React','dist/index.html','--node=spa --framework=vite','Configure the Vite base path for the public URL. Reload a nested route and check that missing API paths are not returned as index.html.'),
+    ('Vue','dist/index.html','--node=spa --framework=vite','Use history fallback for Vue Router. Check lazy imports in a tab left open across releases and retain the assets it references.'),
+    ('Astro','dist/index.html','--node=static --output=dist','Generate static pages. Check an interior page directly and ensure a missing path receives a 404. SSR requires the Node adapter and a different start command.'),
+    ('SvelteKit','build/index.js','--node=ssr --framework=sveltekit','Use adapter-node and set the trusted origin. Test form actions and server loads through the reverse proxy.')]:
+    STACKS.append((name,name+' CI and Deployment with Cipi',
+      f'Build {name} with npm, verify {output} and deploy the tested frontend through Cipi.',
+      f'Commit package-lock.json and use the same Node major in development, Actions and Cipi. {tip}',
+      f'Choose {mode} on the server. In GitHub, set the target branch and a health URL that returns 200. Cipi builds from Git, so provide build settings there too.',
+      f'npm ci\nnpm run build\ntest -s {output}',
+      'Open the browser on a fresh page and an existing session. Monitor HTTP errors and check that assets load from the new build. Only public values belong in client bundles.',
+      'https://cipi.sh/docs/node-apps'))
+STACKS.append(('Static HTML','Deploy a Static HTML Site with GitHub Actions',
+ 'Validate a static site, save its files as a GitHub Actions artifact and deploy from Git with Cipi.',
+ 'Put index.html at the root for the CI preset. Keep credentials and internal files outside the public directory. The Docker preset expects public/, so copy only the published files there for the image build.',
+ 'Use a Git-backed custom app for a site without a build command. Set the document root to the published files. With Nginx choose Static site and configure the directory on the host.',
+ 'test -s index.html\npython3 -m http.server 8080',
+ 'Check the title, canonical URL, internal links and missing pages. Custom apps can update in place. If atomic switching is required, use a release-based static build.',
+ 'https://cipi.sh/guides/custom-apps-php-static-cms'))

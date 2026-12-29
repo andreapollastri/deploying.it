@@ -18,14 +18,14 @@
 <meta property="og:description" content="Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.">
 <meta property="og:image" content="https://deploying.it/share/wordpress.png">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Deploying.it — WordPress with Nginx, PHP-FPM and MySQL. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:alt" content="Deploying.it — WordPress with Nginx, PHP-FPM and MySQL. A pixel art rocket against a starry sky.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="WordPress with Nginx, PHP-FPM and MySQL">
 <meta name="twitter:description" content="Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.">
 <meta name="twitter:image" content="https://deploying.it/share/wordpress.png">
-<meta name="twitter:image:alt" content="Deploying.it — WordPress with Nginx, PHP-FPM and MySQL. A pixel art rocket and an alien in a flying saucer.">
+<meta name="twitter:image:alt" content="Deploying.it — WordPress with Nginx, PHP-FPM and MySQL. A pixel art rocket against a starry sky.">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -108,7 +108,7 @@
 }</script>
 
 <script defer src="/nav.js"></script>
-</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
 <div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / WordPress</div>
 <h1>WordPress with Nginx, PHP-FPM and MySQL</h1><p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>Set up WordPress on Docker Compose with persistent files, MySQL or MariaDB, Nginx permalink routing and PHP syntax checks for themes and plugins.</p>
 <h2>Generate files for WordPress</h2><div class="stacks"><a href="/dockerfile-generator/#wordpress">Dockerfile Generator</a><a href="/nginx-config-generator/#wordpress">Nginx Config Generator</a><a href="/github-actions-generator/#wordpress">GitHub Actions Generator</a><a href="/docker-compose-generator/#wordpress">Docker Compose Generator</a></div>
@@ -116,4 +116,4 @@
 <h2>Connect the services</h2><p>The Nginx server needs the same file paths as PHP-FPM. The WordPress preset forwards permalinks to index.php and blocks PHP execution in uploads. Verify that media files load and a post opens by its permalink.</p>
 <h2>Verify the setup</h2><pre><code>docker compose exec app php -l /var/www/html/wp-config.php</code></pre><p>Run the check after WordPress has initialized. Back up the WordPress volume and database together. The Actions preset checks PHP syntax in tracked files. Use a staging installation to test plugin activation and updates.</p>
 <p><a href="https://developer.wordpress.org/advanced-administration/server/web-server/nginx/">Read the official documentation</a></p>
-<aside><h2>Before you ship</h2><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>
+<aside><h2>Before you ship</h2><a href="/pipelines/">GitHub Actions pipeline library</a><a href="/guides/cipi-deployment/">Deploy to Cipi</a><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

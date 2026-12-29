@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy a Static HTML Site with GitHub Actions | Deploying.it</title>
+<meta name="description" content="Validate a static site, save its files as a GitHub Actions artifact and deploy from Git with Cipi.">
+<link rel="canonical" href="https://deploying.it/stacks/static-html/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/stacks/static-html/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Deploy a Static HTML Site with GitHub Actions">
+<meta property="og:description" content="Validate a static site, save its files as a GitHub Actions artifact and deploy from Git with Cipi.">
+<meta property="og:image" content="https://deploying.it/share/static-html.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Deploy a Static HTML Site with GitHub Actions. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deploy a Static HTML Site with GitHub Actions">
+<meta name="twitter:description" content="Validate a static site, save its files as a GitHub Actions artifact and deploy from Git with Cipi.">
+<meta name="twitter:image" content="https://deploying.it/share/static-html.png">
+<meta name="twitter:image:alt" content="Deploying.it — Deploy a Static HTML Site with GitHub Actions. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/stacks/static-html/#page",
+      "url": "https://deploying.it/stacks/static-html/",
+      "name": "Deploy a Static HTML Site with GitHub Actions",
+      "description": "Validate a static site, save its files as a GitHub Actions artifact and deploy from Git with Cipi.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/static-html.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/stacks/static-html/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/stacks/static-html/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/stacks/static-html/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docker Compose Generator",
+          "item": "https://deploying.it/docker-compose-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Deploy a Static HTML Site with GitHub Actions",
+          "item": "https://deploying.it/stacks/static-html/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/stacks/static-html/#main",
+      "url": "https://deploying.it/stacks/static-html/",
+      "name": "Deploy a Static HTML Site with GitHub Actions",
+      "description": "Validate a static site, save its files as a GitHub Actions artifact and deploy from Git with Cipi.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/static-html.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/stacks/static-html/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Deploy a Static HTML Site with GitHub Actions",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / Static HTML</div>
+<h1>Deploy a Static HTML Site with GitHub Actions</h1><p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>Validate a static site, save its files as a GitHub Actions artifact and deploy from Git with Cipi.</p>
+<h2>Generate files for Static HTML</h2><div class="stacks"><a href="/dockerfile-generator/#static-html">Dockerfile Generator</a><a href="/nginx-config-generator/#static-site">Nginx Config Generator</a><a href="/github-actions-generator/#static-html">GitHub Actions Generator</a><a href="/docker-compose-generator/#static-html">Docker Compose Generator</a></div>
+<h2>Prepare the application</h2><p>Put index.html at the root for the CI preset. Keep credentials and internal files outside the public directory. The Docker preset expects public/, so copy only the published files there for the image build.</p>
+<h2>Connect the services</h2><p>Use a Git-backed custom app for a site without a build command. Set the document root to the published files. With Nginx choose Static site and configure the directory on the host.</p>
+<h2>Verify the setup</h2><pre><code>test -s index.html
+python3 -m http.server 8080</code></pre><p>Check the title, canonical URL, internal links and missing pages. Custom apps can update in place. If atomic switching is required, use a release-based static build.</p>
+<p><a href="https://cipi.sh/guides/custom-apps-php-static-cms">Read the official documentation</a></p>
+<aside><h2>Before you ship</h2><a href="/pipelines/">GitHub Actions pipeline library</a><a href="/guides/cipi-deployment/">Deploy to Cipi</a><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

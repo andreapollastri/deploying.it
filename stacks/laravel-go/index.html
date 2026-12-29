@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel Go CI and Blue/Green Deployment | Deploying.it</title>
+<meta name="description" content="Test a Laravel Go app with Go modules, build its server binary and release with Cipi’s beta Go profile.">
+<link rel="canonical" href="https://deploying.it/stacks/laravel-go/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/stacks/laravel-go/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Laravel Go CI and Blue/Green Deployment">
+<meta property="og:description" content="Test a Laravel Go app with Go modules, build its server binary and release with Cipi’s beta Go profile.">
+<meta property="og:image" content="https://deploying.it/share/laravel-go.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Laravel Go CI and Blue/Green Deployment. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Laravel Go CI and Blue/Green Deployment">
+<meta name="twitter:description" content="Test a Laravel Go app with Go modules, build its server binary and release with Cipi’s beta Go profile.">
+<meta name="twitter:image" content="https://deploying.it/share/laravel-go.png">
+<meta name="twitter:image:alt" content="Deploying.it — Laravel Go CI and Blue/Green Deployment. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/stacks/laravel-go/#page",
+      "url": "https://deploying.it/stacks/laravel-go/",
+      "name": "Laravel Go CI and Blue/Green Deployment",
+      "description": "Test a Laravel Go app with Go modules, build its server binary and release with Cipi\u2019s beta Go profile.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/laravel-go.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/stacks/laravel-go/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/stacks/laravel-go/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/stacks/laravel-go/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docker Compose Generator",
+          "item": "https://deploying.it/docker-compose-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Laravel Go CI and Blue/Green Deployment",
+          "item": "https://deploying.it/stacks/laravel-go/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/stacks/laravel-go/#main",
+      "url": "https://deploying.it/stacks/laravel-go/",
+      "name": "Laravel Go CI and Blue/Green Deployment",
+      "description": "Test a Laravel Go app with Go modules, build its server binary and release with Cipi\u2019s beta Go profile.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/laravel-go.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/stacks/laravel-go/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Laravel Go CI and Blue/Green Deployment",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / Laravel Go</div>
+<h1>Laravel Go CI and Blue/Green Deployment</h1><p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>Test a Laravel Go app with Go modules, build its server binary and release with Cipi’s beta Go profile.</p>
+<h2>Generate files for Laravel Go</h2><div class="stacks"><a href="/dockerfile-generator/#laravel-go">Dockerfile Generator</a><a href="/nginx-config-generator/#laravel-go">Nginx Config Generator</a><a href="/github-actions-generator/#laravel-go">GitHub Actions Generator</a><a href="/docker-compose-generator/#laravel-go">Docker Compose Generator</a></div>
+<h2>Prepare the application</h2><p>Commit go.mod and go.sum. Build the binary from the application root. Register the database driver in the app before testing, so the build that CI checks matches the server.</p>
+<h2>Connect the services</h2><p>Provide APP_KEY, DATABASE_URL and APP_URL. The container binds SERVER_HOST to all interfaces. Cipi assigns each release its own loopback port and checks /up before switching.</p>
+<h2>Verify the setup</h2><pre><code>go mod verify
+go test ./...
+go build -o bin/app .</code></pre><p>Use --go for the beta Laravel Go profile. Check queue processing and scheduler ownership after a switch. PHP Artisan commands and Checkpoint do not run on the Go binary.</p>
+<p><a href="https://cipi.sh/docs/laravel-go">Read the official documentation</a></p>
+<aside><h2>Before you ship</h2><a href="/pipelines/">GitHub Actions pipeline library</a><a href="/guides/cipi-deployment/">Deploy to Cipi</a><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

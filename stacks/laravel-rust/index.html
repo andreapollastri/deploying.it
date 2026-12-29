@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel Rust CI and Blue/Green Deployment | Deploying.it</title>
+<meta name="description" content="Build a locked Cargo project, test Laravel Rust and deploy its binary with Cipi’s beta Rust app type.">
+<link rel="canonical" href="https://deploying.it/stacks/laravel-rust/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/stacks/laravel-rust/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Laravel Rust CI and Blue/Green Deployment">
+<meta property="og:description" content="Build a locked Cargo project, test Laravel Rust and deploy its binary with Cipi’s beta Rust app type.">
+<meta property="og:image" content="https://deploying.it/share/laravel-rust.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Laravel Rust CI and Blue/Green Deployment. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Laravel Rust CI and Blue/Green Deployment">
+<meta name="twitter:description" content="Build a locked Cargo project, test Laravel Rust and deploy its binary with Cipi’s beta Rust app type.">
+<meta name="twitter:image" content="https://deploying.it/share/laravel-rust.png">
+<meta name="twitter:image:alt" content="Deploying.it — Laravel Rust CI and Blue/Green Deployment. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/stacks/laravel-rust/#page",
+      "url": "https://deploying.it/stacks/laravel-rust/",
+      "name": "Laravel Rust CI and Blue/Green Deployment",
+      "description": "Build a locked Cargo project, test Laravel Rust and deploy its binary with Cipi\u2019s beta Rust app type.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/laravel-rust.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/stacks/laravel-rust/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/stacks/laravel-rust/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/stacks/laravel-rust/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docker Compose Generator",
+          "item": "https://deploying.it/docker-compose-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Laravel Rust CI and Blue/Green Deployment",
+          "item": "https://deploying.it/stacks/laravel-rust/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/stacks/laravel-rust/#main",
+      "url": "https://deploying.it/stacks/laravel-rust/",
+      "name": "Laravel Rust CI and Blue/Green Deployment",
+      "description": "Build a locked Cargo project, test Laravel Rust and deploy its binary with Cipi\u2019s beta Rust app type.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/laravel-rust.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/stacks/laravel-rust/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Laravel Rust CI and Blue/Green Deployment",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / Laravel Rust</div>
+<h1>Laravel Rust CI and Blue/Green Deployment</h1><p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>Build a locked Cargo project, test Laravel Rust and deploy its binary with Cipi’s beta Rust app type.</p>
+<h2>Generate files for Laravel Rust</h2><div class="stacks"><a href="/dockerfile-generator/#laravel-rust">Dockerfile Generator</a><a href="/nginx-config-generator/#laravel-rust">Nginx Config Generator</a><a href="/github-actions-generator/#laravel-rust">GitHub Actions Generator</a><a href="/docker-compose-generator/#laravel-rust">Docker Compose Generator</a></div>
+<h2>Prepare the application</h2><p>Commit Cargo.lock. Enable the database feature you need. Match the Cargo target name in the Docker generator and build any Inertia assets before packaging the runtime.</p>
+<h2>Connect the services</h2><p>Keep public files and resources next to the executable. Supply SERVER_HOST, SERVER_PORT, APP_URL, APP_KEY and DATABASE_URL at runtime. Start with PostgreSQL if the skeleton only includes its driver.</p>
+<h2>Verify the setup</h2><pre><code>cargo test --locked
+cargo build --locked --release --bins</code></pre><p>Use --rust and check /up on the candidate. Confirm the new process sees shared storage. If you have long-running workers, let old jobs finish before retiring them.</p>
+<p><a href="https://cipi.sh/docs/laravel-rust">Read the official documentation</a></p>
+<aside><h2>Before you ship</h2><a href="/pipelines/">GitHub Actions pipeline library</a><a href="/guides/cipi-deployment/">Deploy to Cipi</a><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

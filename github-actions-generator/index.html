@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitHub Actions Workflow Generator for CI &amp; Docker | Deploying.it</title>
-<meta name="description" content="Create GitHub Actions YAML for PHP, Laravel, Symfony, WordPress, Rust, Go, Python, Node.js or Docker. Test pull requests or publish images to GHCR.">
+<title>GitHub Actions CI/CD Generator for PHP &amp; Cipi | Deploying.it</title>
+<meta name="description" content="Build GitHub Actions for PHP 8.4–8.6, Laravel, Go, Rust, Next.js and Nuxt. Add Checkpoint to Laravel PHP and deploy to Cipi after tests pass.">
 <link rel="canonical" href="https://deploying.it/github-actions-generator/">
 <meta name="robots" content="max-image-preview:large">
 <meta name="author" content="Andrea Pollastri">
@@ -14,18 +14,18 @@
 <meta property="og:url" content="https://deploying.it/github-actions-generator/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Deploying.it">
-<meta property="og:title" content="GitHub Actions Workflow Generator for CI &amp; Docker">
-<meta property="og:description" content="Create GitHub Actions YAML for PHP, Laravel, Symfony, WordPress, Rust, Go, Python, Node.js or Docker. Test pull requests or publish images to GHCR.">
+<meta property="og:title" content="GitHub Actions CI/CD Generator for PHP &amp; Cipi">
+<meta property="og:description" content="Build GitHub Actions for PHP 8.4–8.6, Laravel, Go, Rust, Next.js and Nuxt. Add Checkpoint to Laravel PHP and deploy to Cipi after tests pass.">
 <meta property="og:image" content="https://deploying.it/share/github-actions-generator.png">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Deploying.it — GitHub Actions Generator. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:alt" content="Deploying.it — GitHub Actions Generator. A pixel art rocket against a starry sky.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GitHub Actions Workflow Generator for CI &amp; Docker">
-<meta name="twitter:description" content="Create GitHub Actions YAML for PHP, Laravel, Symfony, WordPress, Rust, Go, Python, Node.js or Docker. Test pull requests or publish images to GHCR.">
+<meta name="twitter:title" content="GitHub Actions CI/CD Generator for PHP &amp; Cipi">
+<meta name="twitter:description" content="Build GitHub Actions for PHP 8.4–8.6, Laravel, Go, Rust, Next.js and Nuxt. Add Checkpoint to Laravel PHP and deploy to Cipi after tests pass.">
 <meta name="twitter:image" content="https://deploying.it/share/github-actions-generator.png">
-<meta name="twitter:image:alt" content="Deploying.it — GitHub Actions Generator. A pixel art rocket and an alien in a flying saucer.">
+<meta name="twitter:image:alt" content="Deploying.it — GitHub Actions Generator. A pixel art rocket against a starry sky.">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -46,8 +46,8 @@
       "@type": "WebPage",
       "@id": "https://deploying.it/github-actions-generator/#page",
       "url": "https://deploying.it/github-actions-generator/",
-      "name": "GitHub Actions Workflow Generator for CI & Docker",
-      "description": "Create GitHub Actions YAML for PHP, Laravel, Symfony, WordPress, Rust, Go, Python, Node.js or Docker. Test pull requests or publish images to GHCR.",
+      "name": "GitHub Actions CI/CD Generator for PHP & Cipi",
+      "description": "Build GitHub Actions for PHP 8.4\u20138.6, Laravel, Go, Rust, Next.js and Nuxt. Add Checkpoint to Laravel PHP and deploy to Cipi after tests pass.",
       "isPartOf": {
         "@id": "https://deploying.it/#website"
       },
@@ -82,7 +82,7 @@
       "@id": "https://deploying.it/github-actions-generator/#main",
       "url": "https://deploying.it/github-actions-generator/",
       "name": "GitHub Actions Generator",
-      "description": "Create GitHub Actions YAML for PHP, Laravel, Symfony, WordPress, Rust, Go, Python, Node.js or Docker. Test pull requests or publish images to GHCR.",
+      "description": "Build GitHub Actions for PHP 8.4\u20138.6, Laravel, Go, Rust, Next.js and Nuxt. Add Checkpoint to Laravel PHP and deploy to Cipi after tests pass.",
       "inLanguage": "en",
       "author": {
         "@type": "Person",
@@ -109,12 +109,12 @@
 }</script>
 <script defer src="/jszip.min.js"></script><script defer src="/tools.js"></script>
 <script defer src="/nav.js"></script>
-</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><div class="wrap workspace" data-tool="2">
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><div class="wrap workspace" data-tool="2">
 <div class="crumb"><a href="/#tools" class="back">All tools</a> / GitHub Actions Generator</div>
-<h1><svg class="symbol c2" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><circle cx="7" cy="6" r="4"/><circle cx="21" cy="6" r="4"/><circle cx="21" cy="19" r="4"/><path d="M11 6h6M7 10v5q0 4 4 4h6"/></g><path d="M6 4v4l3-2Z"/></svg>GitHub Actions Generator</h1><p>Create GitHub Actions YAML for PHP, Laravel, Symfony, WordPress, Rust, Go, Python, Node.js or Docker. Test pull requests or publish images to GHCR.</p>
-<div class="editor"><section class="settings"><h2>Configuration</h2><form></form><p id="note"></p>
+<h1><svg class="symbol c2" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><circle cx="7" cy="6" r="4"/><circle cx="21" cy="6" r="4"/><circle cx="21" cy="19" r="4"/><path d="M11 6h6M7 10v5q0 4 4 4h6"/></g><path d="M6 4v4l3-2Z"/></svg>GitHub Actions Generator</h1><p>Build GitHub Actions for PHP 8.4–8.6, Laravel, Go, Rust, Next.js and Nuxt. Add Checkpoint to Laravel PHP and deploy to Cipi after tests pass.</p>
+<div class="editor"><section class="settings"><label class="picker">Quick start<select id="template"><option value="">Custom settings</option><optgroup label="Laravel PHP"><option value="laravel-ci">PHP 8.6 + Checkpoint</option><option value="php-matrix">PHP 8.4–8.6 matrix</option><option value="laravel-pint">Pint + PHPStan</option><option value="laravel-parallel">Parallel SQLite tests</option><option value="laravel-strict">Strict Checkpoint</option><option value="laravel-vite">Vite + Pint</option><option value="laravel-mysql">MySQL + Redis</option><option value="laravel-postgres">PostgreSQL + Redis</option><option value="laravel-full">MySQL + S3 + Elasticsearch + Redis</option><option value="laravel-search">PostgreSQL + S3 + search</option><option value="laravel-stage">Develop → Cipi staging</option><option value="laravel-release">Matrix → Cipi production</option><option value="laravel-shop">Full stack → Cipi production</option></optgroup><optgroup label="PHP, WordPress &amp; Symfony"><option value="library">Composer library matrix</option><option value="stan">PHPStan + PHPUnit</option><option value="php-site">PHP → Cipi</option><option value="wp-plugin">WordPress plugin matrix</option><option value="wp-quality">WordPress coding standards</option><option value="wp-release">WordPress from Git → Cipi</option><option value="symfony-matrix">Symfony container + PHPUnit</option><option value="symfony-stage">Symfony + assets → staging</option><option value="symfony-prod">Symfony → Cipi</option><option value="lemp-check">LEMP Compose validation</option><option value="lemp-prod">LEMP PHP app → Cipi</option></optgroup><optgroup label="Go &amp; Rust"><option value="go-ci">Go build + tests</option><option value="go-strict">Go vet + race</option><option value="rust-ci">Rust build + tests</option><option value="rust-strict">Rust fmt + Clippy</option><option value="laravel-go-ci">Laravel Go build + tests</option><option value="laravel-go-stage">Laravel Go → staging</option><option value="laravel-go-release">Laravel Go + assets → Cipi</option><option value="laravel-rust-ci">Laravel Rust build + tests</option><option value="laravel-rust-stage">Laravel Rust → staging</option><option value="laravel-rust-release">Laravel Rust + assets → Cipi</option></optgroup><optgroup label="Frontend &amp; static"><option value="nextjs-check">Next.js CI</option><option value="nextjs-prod">Next.js → Cipi</option><option value="nuxt-check">Nuxt CI</option><option value="nuxt-prod">Nuxt → Cipi</option><option value="react-check">React CI</option><option value="react-prod">React → Cipi</option><option value="vue-check">Vue CI</option><option value="vue-prod">Vue → Cipi</option><option value="astro-check">Astro CI</option><option value="astro-prod">Astro → Cipi</option><option value="sveltekit-check">SvelteKit CI</option><option value="sveltekit-prod">SvelteKit → Cipi</option><option value="nodejs-check">Node.js CI</option><option value="nodejs-prod">Node.js → Cipi</option><option value="static-html-check">Static HTML CI</option><option value="static-html-prod">Static HTML → Cipi</option></optgroup><optgroup label="Containers &amp; Python"><option value="image-build">Docker build</option><option value="image-push">Publish to GHCR</option><option value="python-ci">Python 3.13 + pytest</option></optgroup><optgroup label="Zero-downtime deploys"><option value="zero-laravel">Laravel PHP · atomic release</option><option value="zero-symfony">Symfony · atomic release</option><option value="zero-wordpress">WordPress · atomic release</option><option value="zero-laravel-go">Laravel Go · blue/green</option><option value="zero-laravel-rust">Laravel Rust · blue/green</option><option value="zero-nextjs">Next.js · blue/green</option><option value="zero-nuxt">Nuxt · blue/green</option><option value="zero-react">React · atomic release</option><option value="zero-vue">Vue · atomic release</option><option value="zero-astro">Astro · atomic release</option></optgroup></select></label><script id="recipes" type="application/json">{"laravel-ci": {"stack": "Laravel"}, "php-matrix": {"stack": "Laravel", "php": "8.4 + 8.5 + 8.6"}, "laravel-pint": {"stack": "Laravel", "pint": true, "analysis": true}, "laravel-parallel": {"stack": "Laravel", "parallel": true}, "laravel-strict": {"stack": "Laravel", "strict": true}, "laravel-vite": {"stack": "Laravel", "assets": true, "pint": true}, "laravel-mysql": {"stack": "Laravel", "database": "MySQL", "cache": true}, "laravel-postgres": {"stack": "Laravel", "database": "PostgreSQL", "cache": true}, "laravel-full": {"stack": "Laravel", "database": "MySQL", "cache": true, "integrations": true}, "laravel-search": {"stack": "Laravel", "database": "PostgreSQL", "integrations": true}, "laravel-stage": {"stack": "Laravel", "branch": "develop", "delivery": "Cipi staging", "database": "MySQL"}, "laravel-release": {"stack": "Laravel", "php": "8.4 + 8.5 + 8.6", "delivery": "Cipi production", "assets": true}, "laravel-shop": {"stack": "Laravel", "database": "MySQL", "cache": true, "integrations": true, "assets": true, "delivery": "Cipi production"}, "library": {"stack": "PHP", "composer": true, "phpunit": true, "php": "8.4 + 8.5 + 8.6"}, "stan": {"stack": "PHP", "composer": true, "phpunit": true, "analysis": true}, "php-site": {"stack": "PHP", "delivery": "Cipi production"}, "wp-plugin": {"stack": "WordPress", "php": "8.4 + 8.5 + 8.6"}, "wp-quality": {"stack": "WordPress", "composer": true, "wpstandards": true}, "wp-release": {"stack": "WordPress", "delivery": "Cipi production"}, "symfony-matrix": {"stack": "Symfony", "php": "8.4 + 8.5 + 8.6"}, "symfony-stage": {"stack": "Symfony", "assets": true, "delivery": "Cipi staging"}, "symfony-prod": {"stack": "Symfony", "delivery": "Cipi production"}, "lemp-check": {"stack": "LEMP", "php": "8.4 + 8.5 + 8.6"}, "lemp-prod": {"stack": "LEMP", "delivery": "Cipi production"}, "go-ci": {"stack": "Go"}, "go-strict": {"stack": "Go", "quality": true}, "rust-ci": {"stack": "Rust"}, "rust-strict": {"stack": "Rust", "quality": true}, "laravel-go-ci": {"stack": "Laravel Go"}, "laravel-go-stage": {"stack": "Laravel Go", "delivery": "Cipi staging"}, "laravel-go-release": {"stack": "Laravel Go", "delivery": "Cipi production", "assets": true}, "laravel-rust-ci": {"stack": "Laravel Rust"}, "laravel-rust-stage": {"stack": "Laravel Rust", "delivery": "Cipi staging"}, "laravel-rust-release": {"stack": "Laravel Rust", "delivery": "Cipi production", "assets": true}, "nextjs-check": {"stack": "Next.js"}, "nextjs-prod": {"stack": "Next.js", "delivery": "Cipi production"}, "nuxt-check": {"stack": "Nuxt"}, "nuxt-prod": {"stack": "Nuxt", "delivery": "Cipi production"}, "react-check": {"stack": "React"}, "react-prod": {"stack": "React", "delivery": "Cipi production"}, "vue-check": {"stack": "Vue"}, "vue-prod": {"stack": "Vue", "delivery": "Cipi production"}, "astro-check": {"stack": "Astro"}, "astro-prod": {"stack": "Astro", "delivery": "Cipi production"}, "sveltekit-check": {"stack": "SvelteKit"}, "sveltekit-prod": {"stack": "SvelteKit", "delivery": "Cipi production"}, "nodejs-check": {"stack": "Node.js"}, "nodejs-prod": {"stack": "Node.js", "delivery": "Cipi production"}, "static-html-check": {"stack": "Static HTML"}, "static-html-prod": {"stack": "Static HTML", "delivery": "Cipi production"}, "image-build": {"stack": "Docker"}, "image-push": {"stack": "Docker", "publish": true}, "python-ci": {"stack": "Python"}, "zero-laravel": {"stack": "Laravel", "delivery": "Cipi production", "monitor": true}, "zero-symfony": {"stack": "Symfony", "delivery": "Cipi production", "monitor": true}, "zero-wordpress": {"stack": "WordPress", "delivery": "Cipi production", "monitor": true}, "zero-laravel-go": {"stack": "Laravel Go", "delivery": "Cipi production", "monitor": true}, "zero-laravel-rust": {"stack": "Laravel Rust", "delivery": "Cipi production", "monitor": true}, "zero-nextjs": {"stack": "Next.js", "delivery": "Cipi production", "monitor": true}, "zero-nuxt": {"stack": "Nuxt", "delivery": "Cipi production", "monitor": true}, "zero-react": {"stack": "React", "delivery": "Cipi production", "monitor": true}, "zero-vue": {"stack": "Vue", "delivery": "Cipi production", "monitor": true}, "zero-astro": {"stack": "Astro", "delivery": "Cipi production", "monitor": true}}</script><h2>Configuration</h2><form></form><p id="note"></p><p id="checkpoint-info"><a href="https://checkpoint.web.ap.it/">Checkpoint</a> reviews Laravel PHP dependencies, configuration and source before release. Install it with <kbd>composer require --dev andreapollastri/checkpoint</kbd>. Other PHP stacks use their own checks. <a href="/guides/cipi-deployment/#checkpoint">Setup and exit codes</a></p><p id="cipi-link"><a href="/guides/cipi-deployment/">Set up Cipi deployment</a></p><p id="monitor-link" hidden><a href="/guides/zero-downtime/">Zero-downtime requirements</a></p>
 <noscript>Enable JavaScript to customize and download this example. You can also copy the text directly.</noscript></section>
-<section class="preview"><div class="bar"><span id="filename">ci.yml</span><button id="copy">Copy</button></div><div id="filelist"></div><pre tabindex="0"><code>name: CI
+<section class="preview"><div class="bar"><span id="filename">ci.yml</span><button id="copy">Copy</button></div><div id="filelist"></div><pre tabindex="0"><code>name: CI · Laravel
 on:
   push:
     branches: [&#x27;main&#x27;]
@@ -131,14 +131,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          node-version: &#x27;24&#x27;
-      - run: npm ci
-      - run: npm test
-      - run: npm run build</code></pre>
+          php-version: &#x27;8.6&#x27;
+          extensions: mbstring, intl, bcmath, pdo_sqlite, pdo_mysql, pdo_pgsql, zip, redis
+          coverage: none
+          tools: composer:v2
+      - name: Check tracked PHP files
+        run: git ls-files -z &#x27;*.php&#x27; | xargs -0 -r -n1 php -l
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit --locked
+      - name: Prepare disposable Laravel environment
+        run: |
+          cp .env.example .env
+          chmod 600 .env
+          php artisan key:generate
+      - name: Run Laravel tests
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: &#x27;:memory:&#x27;
+        run: php artisan test
+      # Install once locally with composer require --dev andreapollastri/checkpoint
+      - name: Checkpoint Laravel security review
+        run: php artisan checkpoint:scan</code></pre>
 <div class="downloads"><button id="download" class="primary">Download file</button><button id="zip" class="secondary">Download ZIP</button></div><small id="status" role="status"></small></section></div>
-<div class="stacks"><strong>Stack guides</strong><a href="/stacks/laravel/">Laravel</a><a href="/stacks/wordpress/">WordPress</a><a href="/stacks/symfony/">Symfony</a><a href="/stacks/php/">PHP</a><a href="/stacks/rust/">Rust</a><a href="/stacks/go/">Go</a><a href="/stacks/lemp/">LEMP</a></div><section class="guide"><h2>Using your ci.yml</h2><p>Add the workflow to .github/workflows/ci.yml. Review its permissions and try a pull request before merging.</p><a href="https://docs.github.com/actions">GitHub Actions documentation</a>
+<div class="stacks"><strong>Stack guides</strong><a href="/stacks/laravel/">Laravel</a><a href="/stacks/wordpress/">WordPress</a><a href="/stacks/symfony/">Symfony</a><a href="/stacks/php/">PHP</a><a href="/stacks/rust/">Rust</a><a href="/stacks/go/">Go</a><a href="/stacks/lemp/">LEMP</a><a href="/stacks/laravel-go/">Laravel Go</a><a href="/stacks/laravel-rust/">Laravel Rust</a><a href="/stacks/nextjs/">Next.js</a><a href="/stacks/nuxt/">Nuxt</a><a href="/stacks/react/">React</a><a href="/stacks/vue/">Vue</a><a href="/stacks/astro/">Astro</a><a href="/stacks/sveltekit/">SvelteKit</a><a href="/stacks/static-html/">Static HTML</a></div><section class="guide"><h2>Using your ci.yml</h2><p>Save one workflow as .github/workflows/ci.yml. Review its permissions and try a pull request before merging. For Cipi, create a protected deployment environment first.</p><a href="https://docs.github.com/actions">GitHub Actions documentation</a>
 <h2>Practical guide</h2><a href="/guides/github-actions-docker-ghcr/">Publish Docker Images to GHCR with GitHub Actions</a><p>A pull request should prove that the image builds. Publishing belongs in a separate job that runs after a successful check on a trusted branch.</p>
 <h2>Common questions</h2><details><summary>Which branch does the pull request filter match?</summary><p>The selected branch is the target of the pull request. A feature branch targeting main matches a main filter. A push to that feature branch alone does not.</p></details><details><summary>Does the Docker workflow deploy to a server?</summary><p>It builds an image and can publish it to GitHub Container Registry. Updating a running service is a separate step. Node.js, Python and Go presets run project checks without publishing images.</p></details></section>
 <div class="others"><a href="/dockerfile-generator/"><svg class="symbol c0" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M2 12h16q2 0 3-2c-1-2-1-3 0-5q3 2 3 4h3q-1 4-5 4-3 8-11 8-8 0-9-9M4 8h3v3H4zm4 0h3v3H8zm4 0h3v3h-3zm4 0h3v3h-3zM8 4h3v3H8zm4 0h3v3h-3zm0-4h3v3h-3z"/></svg>Dockerfile Generator</a><a href="/nginx-config-generator/"><svg class="symbol c1" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M14 0 25 6v12l-11 6-11-6V6Z"/><path d="M9 17V7l10 10V7" stroke="#101716" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Nginx Config Generator</a><a href="/production-checklist/"><svg class="symbol c3" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M4 4h5v2H5v15h15V6h-3V4h6v19H3V4zm6-3h6v5h-6Z"/><path d="m8 13 3 3 6-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Production Checklist</a><a href="/docker-compose-generator/"><svg class="symbol c4" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M14 1 1 7l13 6 13-6ZM1 12l13 6 13-6M1 17l13 6 13-6" stroke="currentColor" stroke-width="2" fill="none"/></svg>Docker Compose Generator</a></div></div></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

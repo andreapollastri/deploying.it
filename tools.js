@@ -51,9 +51,9 @@ const select = (name, title, options) =>
 const check = (name, title, value = false) =>
   field(name, title, "checkbox", value);
 const port = (title, n) => field("port", title, "number", n);
-const runtimes = ["Node.js", "Python", "Go", "Static HTML"];
+
 const phpStacks = ["PHP", "Laravel", "Symfony", "WordPress", "LEMP"];
-const additional = [...phpStacks, "Rust"];
+
 const isPHP = (stack) => phpStacks.includes(stack);
 const isFramework = (stack) => ["Laravel", "Symfony"].includes(stack);
 const ignore =
@@ -79,9 +79,9 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
   return [
     `FROM php:${v.php}-fpm-bookworm AS backend
 RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev libzip-dev libicu-dev unzip \\
-    && docker-php-ext-install pdo_mysql pdo_pgsql intl zip opcache bcmath \\
+    && docker-php-ext-install pdo_mysql pdo_pgsql intl zip bcmath \\
     && rm -rf /var/lib/apt/lists/*
-WORKDIR /var/www/html
+${v.redis ? "RUN pecl install redis && docker-php-ext-enable redis\n" : ""}WORKDIR /var/www/html
 COPY . .
 ${setup}EXPOSE 9000
 CMD ["php-fpm"]`,
@@ -130,55 +130,524 @@ ${wp ? "    location ~* ^/wp-content/uploads/.*\\.php { deny all; }\n" : ""}    
     }
     location ~* \\.php { return 404; }`;
 }
+const frontends = ["Next.js", "Nuxt", "React", "Vue", "Astro", "SvelteKit"];
+const native = ["Laravel Go", "Laravel Rust"];
+const stacks = [
+  "Laravel",
+  "PHP",
+  "Symfony",
+  "WordPress",
+  "LEMP",
+  "Laravel Go",
+  "Go",
+  "Laravel Rust",
+  "Rust",
+  ...frontends,
+  "Node.js",
+  "Python",
+];
+const versions = ["8.6", "8.5", "8.4"];
+const phpMatrix = "8.4 + 8.5 + 8.6";
+const slugify = (value) =>
+  value.toLowerCase().replaceAll(" ", "-").replaceAll(".", "");
+const cipiSupported = (s) =>
+  isPHP(s) ||
+  native.includes(s) ||
+  frontends.includes(s) ||
+  ["Static HTML", "Node.js"].includes(s);
+const rollingStacks = [
+  "Laravel",
+  "Symfony",
+  "WordPress",
+  "Laravel Go",
+  "Laravel Rust",
+  "Next.js",
+  "Nuxt",
+  "React",
+  "Vue",
+  "Astro",
+  "SvelteKit",
+];
+function cipiJob(v) {
+  const monitor = v.monitor && rollingStacks.includes(v.stack);
+  const probe = `          check_http() {
+            local code
+            code=$(curl -sS -o /dev/null --max-time 5 --proto '=https' -w '%{http_code}' "$HEALTH_URL") || return 1
+            [[ "$code" == 200 ]]
+          }
+          check_http || { echo "Baseline unhealthy. No deploy requested."; exit 1; }
+          misses=$(mktemp)
+          (
+            while true; do
+              if ! check_http; then date -u >> "$misses"; fi
+              sleep 2
+            done
+          ) &
+          probe=$!
+          trap 'kill "$probe" 2>/dev/null || true' EXIT
+`;
+  const success = `            if [[ "$status" == 200 ]]; then
+              for n in {1..5}; do
+                sleep 2
+                check_http || date -u >> "$misses"
+              done
+              kill "$probe" 2>/dev/null || true
+              wait "$probe" || true
+              trap - EXIT
+              if [[ -s "$misses" ]]; then
+                echo "Availability check failed at these UTC times:"
+                cat "$misses"
+                exit 1
+              fi
+              echo "All sampled requests returned HTTP 200."
+              exit 0
+            fi`;
+
+  const env = v.delivery === "Cipi staging" ? "staging" : "production";
+  return `
+  deploy:
+    name: Deploy to Cipi (${env})
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/${v.branch}'
+    runs-on: ubuntu-latest
+    environment: ${env}
+    timeout-minutes: 25
+    concurrency:
+      group: cipi-${env}-\${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Confirm the tested branch tip
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
+          test "$latest" = "$GITHUB_SHA" || { echo "Newer commit found. Skipping stale release."; exit 1; }
+      - name: Deploy and wait for Cipi
+        shell: bash
+        env:
+          CIPI_API_URL: \${{ secrets.CIPI_API_URL }}
+          CIPI_API_TOKEN: \${{ secrets.CIPI_API_TOKEN }}
+          CIPI_APP: \${{ vars.CIPI_APP }}
+          HEALTH_URL: \${{ vars.HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          [[ "$CIPI_APP" =~ ^[a-zA-Z0-9_-]+$ && -n "$CIPI_API_TOKEN" ]]
+          [[ "$CIPI_API_URL" == https://* && "$HEALTH_URL" == https://* ]]
+          api() {
+            curl --fail --silent --show-error --max-time 25 --proto '=https' \\
+              -H "Authorization: Bearer $CIPI_API_TOKEN" -H "Accept: application/json" \\
+              -X "$1" "\${CIPI_API_URL%/}/api/$2"
+          }
+${monitor ? probe : ""}          job=$(api POST "apps/$CIPI_APP/deploy" | jq -er '.job_id')
+          [[ "$job" =~ ^[A-Za-z0-9_-]+$ ]]
+          for i in {1..180}; do
+            state=$(api GET "jobs/$job" | jq -er '.data.status')
+            case "$state" in
+              completed) break ;;
+              failed|cancelled|canceled) echo "Cipi job $state"; exit 1 ;;
+            esac
+            sleep 5
+          done
+          [[ "$state" == completed ]] || { echo "Check Cipi job status before retrying."; exit 1; }
+          for i in {1..6}; do
+            status=$(curl -sS --max-time 10 --proto '=https' -o /dev/null -w '%{http_code}' "$HEALTH_URL" || true)
+${monitor ? success : '            if [[ "$status" == 200 ]]; then echo "Healthy"; exit 0; fi'}
+${monitor ? '            date -u >> "$misses"\n' : ""}            sleep 5
+          done
+          echo "Deploy completed but health check failed. Review rollback in Cipi."
+          exit 1`;
+}
 function phpSteps(v) {
-  const framework = isFramework(v.stack);
+  const laravel = v.stack === "Laravel",
+    symfony = v.stack === "Symfony";
+  const composer = laravel || symfony || v.composer;
+  const db = v.database || "SQLite",
+    pg = db === "PostgreSQL";
+  const database =
+    db === "SQLite"
+      ? `          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'`
+      : `          DB_CONNECTION: ${pg ? "pgsql" : "mysql"}
+          DB_HOST: 127.0.0.1
+          DB_PORT: '${pg ? 5432 : 3306}'
+          DB_DATABASE: testing
+          DB_USERNAME: runner
+          DB_PASSWORD: ci_only`;
   let steps = `      - uses: shivammathur/setup-php@v2
         with:
-          php-version: '${v.php}'
-          extensions: mbstring, intl, bcmath, pdo_sqlite, pdo_mysql, pdo_pgsql, zip
+          php-version: '${v.php === phpMatrix ? "\${{ matrix.php }}" : v.php}'
+          extensions: mbstring, intl, bcmath, pdo_sqlite, pdo_mysql, pdo_pgsql, zip, redis
           coverage: none
           tools: composer:v2
-      - name: Check PHP syntax
+      - name: Check tracked PHP files
         run: git ls-files -z '*.php' | xargs -0 -r -n1 php -l`;
-  if (framework)
-    steps +=
-      "\n      - run: composer install --no-interaction --prefer-dist --no-progress";
-  if (v.stack === "Laravel")
+  if (composer)
     steps += `
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit --locked`;
+  if (v.assets)
+    steps += `
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build`;
+  if (laravel) {
+    steps += `
+      - name: Prepare disposable Laravel environment
+        run: |
+          cp .env.example .env
+          chmod 600 .env
+          php artisan key:generate
       - name: Run Laravel tests
         env:
           APP_ENV: testing
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ':memory:'
-        run: |
-          cp .env.example .env
-          php artisan key:generate
-          php artisan test`;
-  if (v.stack === "Symfony")
+${database}${v.cache ? "\n          REDIS_HOST: 127.0.0.1\n          CACHE_STORE: redis" : ""}${v.integrations ? '\n          FILESYSTEM_DISK: s3\n          AWS_ENDPOINT: http://127.0.0.1:9000\n          AWS_ACCESS_KEY_ID: localci\n          AWS_SECRET_ACCESS_KEY: local_ci_only\n          AWS_BUCKET: testing\n          AWS_DEFAULT_REGION: us-east-1\n          AWS_USE_PATH_STYLE_ENDPOINT: "true"\n          ELASTICSEARCH_HOST: http://127.0.0.1:9200' : ""}
+        run: php artisan test${v.parallel ? " --parallel" : ""}`;
+    if (v.checkpoint)
+      steps += `
+      # Install once locally with composer require --dev andreapollastri/checkpoint
+      - name: Checkpoint Laravel security review
+        run: php artisan checkpoint:scan${v.strict ? " --fail-on-warn" : ""}`;
+  } else if (symfony)
     steps += `
       - run: php bin/console lint:container --env=test
       - run: php bin/phpunit`;
-  if (v.stack === "LEMP")
+  else if (v.stack === "LEMP")
     steps += `
       - name: Validate Compose services
         env:
           DB_PASSWORD: ci_placeholder
           DB_ROOT_PASSWORD: ci_root_placeholder
         run: docker compose config --quiet`;
+  if (v.phpunit) steps += "\n      - run: vendor/bin/phpunit";
+  if (v.analysis)
+    steps += "\n      - run: vendor/bin/phpstan analyse --no-progress";
+  if (v.pint) steps += "\n      - run: vendor/bin/pint --test";
+  if (v.wpstandards)
+    steps +=
+      "\n      - run: vendor/bin/phpcs --standard=WordPress --extensions=php --ignore=vendor/*,node_modules/* .";
+  const note = [
+    laravel
+      ? "Requires .env.example and tests configured for " +
+        db +
+        ". Verify phpunit.xml does not force another database."
+      : symfony
+        ? "Requires Symfony Console and bin/phpunit."
+        : "Checks syntax in tracked PHP files.",
+    composer ? "Commit composer.lock." : "",
+    v.checkpoint
+      ? "Install andreapollastri/checkpoint as a dev dependency and commit the lockfile."
+      : "",
+    v.parallel
+      ? "Install brianium/paratest and allow test database creation."
+      : "",
+    v.analysis ? "Install PHPStan with a project config." : "",
+    v.wpstandards
+      ? "Install PHP_CodeSniffer and WordPress Coding Standards via Composer."
+      : "",
+    v.phpunit ? "Install PHPUnit with a test suite." : "",
+    v.pint ? "Install laravel/pint." : "",
+    v.integrations
+      ? "Install the Flysystem S3 adapter and configure your Elasticsearch client to read ELASTICSEARCH_HOST. Local test services only."
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return [steps, note];
+}
+function ciServices(v) {
+  let entries = "";
+  if (v.database === "MySQL")
+    entries += `
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_only
+          MYSQL_DATABASE: testing
+          MYSQL_USER: runner
+          MYSQL_PASSWORD: ci_only
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=24`;
+  if (v.database === "PostgreSQL")
+    entries += `
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: testing
+          POSTGRES_USER: runner
+          POSTGRES_PASSWORD: ci_only
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U runner -d testing" --health-interval=5s --health-timeout=5s --health-retries=24`;
+  if (v.cache)
+    entries += `
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=3s --health-retries=12`;
+  return entries ? "\n    services:" + entries : "";
+}
+const integrationSteps = `
+      - name: Start isolated S3 and search fixtures
+        run: |
+          set -euo pipefail
+          docker run -d --name search -p 127.0.0.1:9200:9200 \\
+            -e discovery.type=single-node -e xpack.security.enabled=false \\
+            -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" docker.elastic.co/elasticsearch/elasticsearch:8.17.3
+          docker run -d --name storage -p 127.0.0.1:9000:9090 \\
+            -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=testing adobe/s3mock:5.2.3
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:9000/testing
+          curl -fsS --retry 40 --retry-delay 3 --retry-all-errors http://127.0.0.1:9200/`;
+function extraServices(v) {
+  let env = "",
+    services = "",
+    volumes = "",
+    sample = "",
+    depends = "";
+  if (v.s3) {
+    env += `
+      FILESYSTEM_DISK: s3
+      AWS_ENDPOINT: http://storage:9090
+      AWS_ACCESS_KEY_ID: localstorage
+      AWS_SECRET_ACCESS_KEY: dummy_local_only
+      AWS_BUCKET: uploads
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
+      AWS_DEFAULT_REGION: us-east-1`;
+    services += `
+  storage:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: uploads
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    volumes:
+      - objects:/s3mockroot`;
+    volumes += "\n  objects:";
+  }
+  if (v.search) {
+    env += "\n      ELASTICSEARCH_HOST: http://search:9200";
+    services += `
+  search:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/ >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+    volumes:
+      - search_data:/usr/share/elasticsearch/data`;
+    volumes += "\n  search_data:";
+    depends += "\n      search:\n        condition: service_healthy";
+  }
+  return { env, services, volumes, sample, depends };
+}
+
+function webImage(v) {
+  const build = `FROM node:${v.node}-bookworm-slim AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build`;
+  const dist = ["React", "Vue", "Astro"].includes(v.stack);
+  if (dist)
+    return [
+      build +
+        `
+
+FROM nginxinc/nginx-unprivileged:stable-alpine
+COPY --from=build /app/dist/ /usr/share/nginx/html/
+${v.stack !== "Astro" ? `RUN echo 'server { listen 8080; root /usr/share/nginx/html; location / { try_files $uri $uri/ /index.html; } }' > /etc/nginx/conf.d/default.conf\n` : ""}EXPOSE 8080`,
+      "Requires package-lock.json and npm run build producing dist/. Serve on port 8080.",
+    ];
+  const entry = {
+    "Next.js": '["npm","run","start"]',
+    Nuxt: '["node",".output/server/index.mjs"]',
+    SvelteKit: '["node","build"]',
+  };
   return [
-    steps,
-    {
-      Laravel:
-        "Requires .env.example, Composer dependencies and a test suite compatible with SQLite.",
-      Symfony:
-        "Requires composer.lock, Symfony Console and bin/phpunit with test environment settings.",
-      LEMP: "Checks PHP syntax and the generated LEMP compose.yaml. It does not start the database.",
-      WordPress:
-        "Checks PHP syntax in tracked plugin and theme files. Add WordPress integration tests for your project.",
-    }[v.stack] || "Checks tracked PHP files with the PHP syntax linter.",
+    build +
+      `
+ENV NODE_ENV=production HOST=0.0.0.0 HOSTNAME=0.0.0.0 PORT=${v.port}
+RUN chown -R node:node /app
+USER node
+EXPOSE ${v.port}
+CMD ${entry[v.stack]}`,
+    "Requires package-lock.json, a server build and " +
+      {
+        "Next.js": "a next start script.",
+        Nuxt: "the Node Nitro preset.",
+        SvelteKit: "adapter-node.",
+      }[v.stack],
   ];
 }
+function nativeImage(v) {
+  const go = v.stack === "Laravel Go";
+  if (!go && !/^[A-Za-z0-9_][A-Za-z0-9_-]{0,80}$/.test(v.binary))
+    throw Error("Choose a valid Cargo binary name.");
+  return [
+    `FROM ${go ? "golang:1.26" : "rust"}-bookworm AS build
+WORKDIR /src
+COPY . .
+RUN mkdir -p bin public resources storage && ${go ? "go build -o bin/app ." : "cargo build --locked --release --bin " + v.binary + " && cp target/release/" + v.binary + " bin/app"}
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libssl3 && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /src/bin/app bin/app
+COPY --from=build /src/public public
+COPY --from=build /src/resources resources
+RUN mkdir -p storage && chown -R 10001:10001 storage
+ENV SERVER_HOST=0.0.0.0 SERVER_PORT=${v.port} APP_ENV=production
+USER 10001:10001
+EXPOSE ${v.port}
+ENTRYPOINT ["./bin/app"]`,
+    "Beta skeleton. Prebuild frontend assets. Compile the selected database driver and set APP_KEY, DATABASE_URL and APP_URL. Verify the binary name and /up endpoint.",
+  ];
+}
+function webSteps(v) {
+  const output = {
+    "Next.js": ".next/BUILD_ID",
+    Nuxt: ".output/server/index.mjs",
+    React: "dist/index.html",
+    Vue: "dist/index.html",
+    SvelteKit: "build/index.js",
+    Astro: "dist/index.html",
+  }[v.stack];
+  return [
+    `      - uses: actions/setup-node@v4
+        with:
+          node-version: '${v.node}'
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run typecheck --if-present
+      - run: npm test --if-present
+      - run: npm run build
+      - run: test -s ${output}`,
+    "Use npm with package-lock.json. Expected build output: " + output + ".",
+  ];
+}
+function extraWorkflows(v, commands) {
+  if (frontends.includes(v.stack)) commands[v.stack] = webSteps(v);
+  commands["Static HTML"] = [
+    `      - name: Validate the static entry point
+        run: |
+          test -s index.html
+          grep -iq '<title' index.html
+      - name: Check HTML
+        run: npx --yes html-validate@9 '**/*.html'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: static-site
+          path: |
+            **/*.html
+            **/*.css
+            **/*.js
+            **/*.svg
+            **/*.png
+            **/*.woff2`,
+    "Expects index.html in the repository root. Review the artifact file list before use. Cipi pulls from Git.",
+  ];
+  const assets = v.assets
+    ? `      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+`
+    : "";
+  commands["Laravel Go"] = [
+    assets +
+      `      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build -o bin/app .
+      - run: test -x bin/app`,
+    "Laravel Go beta. Commit go.sum, register the database driver and use Cipi --go.",
+  ];
+  commands["Laravel Rust"] = [
+    assets +
+      `      - run: cargo fmt --all -- --check
+      - run: cargo test --locked
+      - run: cargo build --locked --release --bins`,
+    "Laravel Rust beta. Commit Cargo.lock, enable the database feature and use Cipi --rust.",
+  ];
+  if (v.stack === "Go" && v.quality)
+    commands.Go[0] +=
+      "\n      - run: go vet ./...\n      - run: go test -race ./...";
+  if (v.stack === "Rust" && v.quality)
+    commands.Rust[0] +=
+      "\n      - run: cargo fmt --all -- --check\n      - run: cargo clippy --locked --all-targets -- -D warnings";
+}
+function configureWorkflow() {
+  select("stack", "Workflow", [...stacks, "Static HTML", "Docker"]);
+  select("php", "PHP version", [...versions, phpMatrix]);
+  select("delivery", "After checks", [
+    "CI only",
+    "Cipi staging",
+    "Cipi production",
+  ]);
+  check("monitor", "Zero-downtime HTTP checks");
+  field("branch", "Target branch", "text", "main");
+  select("database", "Laravel test database", [
+    "SQLite",
+    "MySQL",
+    "PostgreSQL",
+  ]);
+  check("checkpoint", "Run Checkpoint", true);
+  check("strict", "Fail on Checkpoint warnings");
+  check("cache", "Redis cache");
+  check("integrations", "Local S3 + Elasticsearch");
+  check("parallel", "Parallel tests (SQLite)");
+  check("pint", "Laravel Pint");
+  check("composer", "Install and audit Composer dependencies");
+  check("phpunit", "Run PHPUnit");
+  check("analysis", "Run PHPStan");
+  check("wpstandards", "WordPress Coding Standards");
+  check("assets", "Build frontend assets with npm");
+  check("quality", "Extra compiler and quality checks");
+  select("node", "Node.js version", ["24", "22"]);
+  select("python", "Python version", ["3.13", "3.12"]);
+  check("pr", "Run on pull requests", true);
+  check("build", "Run npm run build", true);
+  check("publish", "Publish to GHCR on push");
+}
+function recipe() {
+  const link = location.hash.slice(1);
+  const items = JSON.parse(q("#recipes")?.textContent || "{}");
+  const entry = Object.hasOwn(items, link) ? items[link] : null;
+  if (!entry) return;
+  for (const [key, value] of Object.entries(entry)) {
+    const el = f(key);
+    if (el) el[el.type === "checkbox" ? "checked" : "value"] = value;
+  }
+}
+
 function compose(v) {
+  const addon = extraServices(v);
+  if (v.stack === "Static HTML" || frontends.includes(v.stack)) {
+    const [image, help] = docker({ ...v, port: 8080 });
+    return [
+      `services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${v.port}:8080"`,
+      help + " Download the ZIP and run docker compose up --build.",
+      { Dockerfile: image + "\n", ".dockerignore": ignore },
+    ];
+  }
   const wp = v.stack === "WordPress",
     php = isPHP(v.stack);
   const pg = v.db === "PostgreSQL",
@@ -213,12 +682,14 @@ function compose(v) {
       DB_PASSWORD: "${password}"
       DB_CONNECTION: ${pg ? "pgsql" : "mysql"}
       DATABASE_URL: "${scheme}://app:${password}@db:${dbPort}/app"`;
-  if (v.stack === "Laravel")
+  if (v.stack === "Laravel" || native.includes(v.stack))
     appEnv += '\n      APP_KEY: "${APP_KEY:?Set APP_KEY}"';
   if (v.stack === "Symfony")
     appEnv += '\n      APP_SECRET: "${APP_SECRET:?Set APP_SECRET}"';
   if (v.redis)
     appEnv += "\n      REDIS_HOST: redis\n      REDIS_URL: redis://redis:6379";
+  if (native.includes(v.stack))
+    appEnv += "\n      APP_URL: http://127.0.0.1:" + v.port;
   const route = php
     ? fpmRoute(
         v.stack,
@@ -261,10 +732,10 @@ ${route}
   app:
     ${app}
     environment:
-      ${appEnv}
+      ${appEnv}${addon.env}
     depends_on:
       db:
-        condition: service_healthy
+        condition: service_healthy${addon.depends}
   db:
     image: ${db}
     environment:
@@ -275,16 +746,16 @@ ${route}
       test: ["CMD-SHELL", "${test}"]
       interval: 5s
       timeout: 5s
-      retries: 20${v.redis ? "\n  redis:\n    image: redis:7-alpine" : ""}
+      retries: 20${v.redis ? "\n  redis:\n    image: redis:7-alpine" : ""}${addon.services}
 
 volumes:
-  db_data:${wp ? "\n  wordpress:" : ""}`;
+  db_data:${addon.volumes}${wp ? "\n  wordpress:" : ""}`;
   const extra = {
     "site.conf": site,
     ".env.example":
       "DB_PASSWORD=\n" +
       (pg ? "" : "DB_ROOT_PASSWORD=\n") +
-      (v.stack === "Laravel"
+      (v.stack === "Laravel" || native.includes(v.stack)
         ? "APP_KEY=\n"
         : v.stack === "Symfony"
           ? "APP_SECRET=\n"
@@ -299,26 +770,31 @@ volumes:
     extra[".dockerignore"] = ignore + "frontend/\n";
   }
   const note = `Download the ZIP for all files. Copy .env.example to .env and set independent random hex secrets. ${v.stack === "Laravel" ? "Use php artisan key:generate --show for APP_KEY. " : ""}${wp ? "WordPress initializes a persistent volume on first run." : requirements} ${v.frontend ? "Build the frontend into frontend/dist. The backend receives /api/ paths unchanged. " : ""}Run docker compose up --build and visit http://127.0.0.1:${v.port}.${v.redis ? " Configure a Redis client in your application." : ""}`;
-  return [code, note, extra];
+  return [
+    code,
+    note +
+      (v.s3
+        ? " Local S3Mock only. Install league/flysystem-aws-s3-v3 for Laravel. Wait for the uploads bucket before testing."
+        : "") +
+      (v.search
+        ? " Local Elasticsearch runs without authentication on the Compose network. Map ELASTICSEARCH_HOST in your client."
+        : "") +
+      (native.includes(v.stack)
+        ? " Set APP_KEY in the format expected by the native framework."
+        : ""),
+    extra,
+  ];
 }
 
 function configure() {
   if (tool === 0) {
-    select("stack", "Runtime", [...runtimes, ...additional]);
+    select("stack", "Runtime", [...stacks, "Static HTML"]);
     select("node", "Node.js version", ["24", "22"]);
     select("python", "Python version", ["3.13", "3.12"]);
     port("Container port", 3000);
     check("build", "Run npm run build");
   } else if (tool === 1) {
-    select("mode", "Server type", [
-      "Reverse proxy",
-      "Static site",
-      ...phpStacks,
-      "Rust",
-      "Go",
-      "Node.js",
-      "Python",
-    ]);
+    select("mode", "Server type", [...stacks, "Reverse proxy", "Static site"]);
     field("host", "Domain", "text", "example.com");
     port("Local upstream port", 3000);
     field("root", "Document root", "text", "/var/www/html");
@@ -326,31 +802,9 @@ function configure() {
     check("spa", "Single-page app fallback");
     check("tls", "HTTPS with Let’s Encrypt certificates");
   } else if (tool === 2) {
-    select("stack", "Workflow", [
-      "Node.js",
-      "Python",
-      "Go",
-      "Docker",
-      ...additional,
-    ]);
-    field("branch", "Target branch", "text", "main");
-    select("node", "Node.js version", ["24", "22"]);
-    select("python", "Python version", ["3.13", "3.12"]);
-    check("pr", "Run on pull requests", true);
-    check("build", "Run npm run build", true);
-    check("publish", "Publish to GHCR on push");
+    configureWorkflow();
   } else if (tool === 4) {
-    select("stack", "Application", [
-      "LEMP",
-      "Laravel",
-      "Symfony",
-      "WordPress",
-      "PHP",
-      "Rust",
-      "Go",
-      "Node.js",
-      "Python",
-    ]);
+    select("stack", "Application", [...stacks, "Static HTML"]);
     select("db", "Database", ["MySQL", "MariaDB", "PostgreSQL"]);
     port("Local HTTP port", 8080);
     select("node", "Node.js version", ["24", "22"]);
@@ -358,6 +812,8 @@ function configure() {
     check("build", "Run npm run build");
     check("frontend", "Serve React or Vue from frontend/dist");
     check("redis", "Add Redis");
+    check("s3", "Local S3 storage (S3Mock)");
+    check("search", "Elasticsearch");
   } else {
     form.innerHTML = '<output></output><progress max="12"></progress>';
     checks.forEach((text, i) => check("task" + i, text, saved.includes(i)));
@@ -373,17 +829,51 @@ function configure() {
     };
     form.append(reset);
   }
-  if (tool !== 3) select("php", "PHP version", ["8.3", "8.4", "8.2"]);
+  if (tool !== 3 && tool !== 2) select("php", "PHP version", versions);
+  if (tool !== 3) {
+    const picker = f("stack") || f("mode");
+    picker.options[0].text = "Laravel (PHP)";
+    if (tool !== 2 && isPHP(picker.value))
+      picker.parentElement.after(f("php").parentElement);
+  }
   if (tool === 0 || tool === 4)
     field("binary", "Cargo binary name", "text", "server");
   if (tool !== 3) {
     const picker = f("stack") || f("mode");
     const preset = [...picker.options].find(
-      (o) =>
-        o.value.toLowerCase().replaceAll(" ", "-") === location.hash.slice(1),
+      (o) => slugify(o.value) === location.hash.slice(1),
     );
     if (preset) picker.value = preset.value;
+
+    if (tool === 2 || tool === 4) {
+      const choice = q("#template");
+      if (choice) {
+        choice.onchange = () => {
+          history.replaceState(
+            null,
+            "",
+            location.pathname + (choice.value ? "#" + choice.value : ""),
+          );
+          activeFile = null;
+          form.replaceChildren();
+          configure();
+          render();
+          q("pre").scrollTop = 0;
+        };
+        if ([...choice.options].some((o) => o.value === location.hash.slice(1)))
+          choice.value = location.hash.slice(1);
+        picker.addEventListener("input", () => {
+          choice.value = "";
+          history.replaceState(null, "", location.pathname);
+        });
+      }
+    }
+    recipe();
     function defaults() {
+      if ((tool === 4 || tool === 0) && picker.value === "Laravel Rust")
+        f("binary").value = "app";
+      if (tool === 4 && native.includes(picker.value))
+        f("db").value = "PostgreSQL";
       const val = picker.value;
       if (tool === 1) {
         f("root").value =
@@ -391,7 +881,7 @@ function configure() {
             ? "/var/www/html"
             : "/var/www/html/public";
         f("port").value =
-          val === "Go" || val === "Rust"
+          val === "Go" || val === "Rust" || native.includes(val)
             ? 8080
             : val === "Python"
               ? 8000
@@ -399,7 +889,7 @@ function configure() {
       }
       if (tool === 0)
         f("port").value =
-          val === "Go" || val === "Rust"
+          val === "Go" || val === "Rust" || native.includes(val)
             ? 8080
             : val === "Python"
               ? 8000
@@ -418,17 +908,45 @@ function visibility() {
     f("db").options[2].disabled = limited;
     if (limited && f("db").value === "PostgreSQL") f("db").value = "MySQL";
   }
+  const laravel = stack === "Laravel";
+  const site = frontends.includes(stack) || stack === "Static HTML";
+  const regularPHP = ["PHP", "LEMP", "WordPress"].includes(stack);
+  const withComposer =
+    isFramework(stack) || (regularPHP && f("composer")?.checked);
   const visible = {
-    node: stack === "Node.js",
+    monitor:
+      rollingStacks.includes(stack) && f("delivery")?.value !== "CI only",
+    database: laravel,
+    cache: laravel,
+    integrations: laravel,
+    parallel: laravel && f("database")?.value === "SQLite",
+    pint: laravel,
+    checkpoint: laravel,
+    strict: laravel && f("checkpoint")?.checked,
+    phpunit: regularPHP && withComposer,
+    composer: regularPHP,
+    wpstandards: stack === "WordPress" && withComposer,
+    assets: isPHP(stack) || native.includes(stack),
+    analysis: withComposer,
+    delivery: cipiSupported(stack),
+    quality: stack === "Go" || stack === "Rust",
+    redis: !site,
+    s3: !site,
+    search: !site,
+    db: !site,
+    node: stack === "Node.js" || frontends.includes(stack),
     build: stack === "Node.js",
     python: stack === "Python",
     publish: stack === "Docker",
     port:
       tool === 4 ||
-      (tool === 0 ? stack !== "Static HTML" && !isPHP(stack) : proxy),
+      (tool === 0
+        ? !["Static HTML", "React", "Vue", "Astro"].includes(stack) &&
+          !isPHP(stack)
+        : proxy),
     php: isPHP(stack),
-    binary: stack === "Rust",
-    frontend: !isPHP(stack),
+    binary: stack === "Rust" || stack === "Laravel Rust",
+    frontend: !isPHP(stack) && !site,
     root: !proxy,
     ws: proxy,
     spa: stack === "Static site",
@@ -441,6 +959,8 @@ function visibility() {
   }
 }
 function docker(v) {
+  if (native.includes(v.stack)) return nativeImage(v);
+  if (frontends.includes(v.stack)) return webImage(v);
   if (isPHP(v.stack)) return phpImage(v);
   if (v.stack === "Rust") return rustImage(v);
   const common = `WORKDIR /app\n`;
@@ -593,6 +1113,9 @@ function workflow(v) {
       - run: cargo build --release --locked`,
     "Commit Cargo.lock alongside Cargo.toml.",
   ];
+  extraWorkflows(v, commands);
+  const deploy = v.delivery?.startsWith("Cipi");
+  const matrix = v.php === phpMatrix;
   const [steps, note] = isPHP(v.stack) ? phpSteps(v) : commands[v.stack];
   const push = `
   publish:
@@ -615,7 +1138,7 @@ function workflow(v) {
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$image"`;
   return [
-    `name: CI
+    `name: ${deploy ? "CI and Cipi deploy" : "CI"} · ${v.stack}
 on:
   push:
     branches: ['${v.branch}']${
@@ -631,13 +1154,24 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest${
+      matrix
+        ? `
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5', '8.6']`
+        : ""
+    }${ciServices(v)}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-${steps}${publish ? push : ""}`,
+${v.integrations ? integrationSteps + "\n" : ""}${steps}${publish ? push : ""}${deploy ? cipiJob(v) : ""}`,
     note +
+      (deploy
+        ? " Configure the GitHub environment with CIPI_API_URL and CIPI_API_TOKEN secrets plus CIPI_APP and HEALTH_URL variables. Cipi deploys the current branch tip. Disable duplicate webhooks."
+        : "") +
       (publish
         ? " A push to the selected branch publishes a commit-tagged image using the repository token."
         : ""),
@@ -667,7 +1201,7 @@ let files, activeFile;
 function displayFile(name) {
   activeFile = name;
   q("#filename").textContent = name.split("/").pop();
-  q("code").textContent = files[name].trimEnd();
+  q(".preview code").textContent = files[name].trimEnd();
   q("#status").textContent = "";
   q("#filelist").replaceChildren();
   if (tool !== 4) return;
@@ -708,9 +1242,12 @@ function render() {
     files["README.txt"] = q(".guide p").textContent + "\n\n" + note + "\n";
     displayFile(Object.hasOwn(files, activeFile) ? activeFile : name);
     q("#note").textContent = note;
+    if (q("#monitor-link")) q("#monitor-link").hidden = !v.monitor;
+    if (q("#checkpoint-info")) q("#checkpoint-info").hidden = !isPHP(v.stack);
+    if (q("#cipi-link")) q("#cipi-link").hidden = !cipiSupported(v.stack);
   } catch (error) {
     files = null;
-    q("code").textContent = "Waiting for valid settings…";
+    q(".preview code").textContent = "Waiting for valid settings…";
     q("#note").textContent = error.message;
   }
   document
@@ -726,10 +1263,10 @@ function save(name, blob) {
 }
 q("#copy").onclick = async () => {
   try {
-    await navigator.clipboard.writeText(q("code").textContent);
+    await navigator.clipboard.writeText(q(".preview code").textContent);
     q("#status").textContent = "Copied to clipboard.";
   } catch {
-    window.getSelection().selectAllChildren(q("code"));
+    window.getSelection().selectAllChildren(q(".preview code"));
     q("#status").textContent = "Press Ctrl+C or ⌘C to copy the selection.";
   }
 };

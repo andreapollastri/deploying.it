@@ -3,6 +3,7 @@ import json
 import struct
 from html.parser import HTMLParser
 from pathlib import Path
+from pipelines import CI, COMPOSE
 from urllib.parse import urljoin
 from xml.etree import ElementTree
 
@@ -86,7 +87,9 @@ for url, page in pages.items():
         path, _, fragment = target.partition("#")
         assert path in pages, (url, href)
         if fragment and fragment not in pages[path].ids:
-            assert BASE + "stacks/" + fragment + "/" in pages and "generator/" in path, href
+            profiles = CI if path.endswith("/github-actions-generator/") else COMPOSE if path.endswith("/docker-compose-generator/") else {}
+            stack = "static-html" if fragment == "static-site" else fragment
+            assert fragment in profiles or (BASE + "stacks/" + stack + "/" in pages and "generator/" in path), href
         edges[url].add(path)
 seen = {BASE}
 for _ in range(3):

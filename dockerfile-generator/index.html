@@ -18,14 +18,14 @@
 <meta property="og:description" content="Generate Dockerfiles for PHP, Laravel, WordPress, Symfony, Rust, Go, Node.js, Python or static HTML. Preview and download a ZIP with .dockerignore.">
 <meta property="og:image" content="https://deploying.it/share/dockerfile-generator.png">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Deploying.it — Dockerfile Generator. A pixel art rocket and an alien in a flying saucer.">
+<meta property="og:image:alt" content="Deploying.it — Dockerfile Generator. A pixel art rocket against a starry sky.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free Dockerfile Generator for PHP, Node.js, Go &amp; Rust">
 <meta name="twitter:description" content="Generate Dockerfiles for PHP, Laravel, WordPress, Symfony, Rust, Go, Node.js, Python or static HTML. Preview and download a ZIP with .dockerignore.">
 <meta name="twitter:image" content="https://deploying.it/share/dockerfile-generator.png">
-<meta name="twitter:image:alt" content="Deploying.it — Dockerfile Generator. A pixel art rocket and an alien in a flying saucer.">
+<meta name="twitter:image:alt" content="Deploying.it — Dockerfile Generator. A pixel art rocket against a starry sky.">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -109,23 +109,25 @@
 }</script>
 <script defer src="/jszip.min.js"></script><script defer src="/tools.js"></script>
 <script defer src="/nav.js"></script>
-</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/#how">How it works</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><div class="wrap workspace" data-tool="0">
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><div class="wrap workspace" data-tool="0">
 <div class="crumb"><a href="/#tools" class="back">All tools</a> / Dockerfile Generator</div>
 <h1><svg class="symbol c0" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M2 12h16q2 0 3-2c-1-2-1-3 0-5q3 2 3 4h3q-1 4-5 4-3 8-11 8-8 0-9-9M4 8h3v3H4zm4 0h3v3H8zm4 0h3v3h-3zm4 0h3v3h-3zM8 4h3v3H8zm4 0h3v3h-3zm0-4h3v3h-3z"/></svg>Dockerfile Generator</h1><p>Generate Dockerfiles for PHP, Laravel, WordPress, Symfony, Rust, Go, Node.js, Python or static HTML. Preview and download a ZIP with .dockerignore.</p>
 <div class="editor"><section class="settings"><h2>Configuration</h2><form></form><p id="note"></p>
 <noscript>Enable JavaScript to customize and download this example. You can also copy the text directly.</noscript></section>
-<section class="preview"><div class="bar"><span id="filename">Dockerfile</span><button id="copy">Copy</button></div><div id="filelist"></div><pre tabindex="0"><code>FROM node:24-bookworm-slim
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
+<section class="preview"><div class="bar"><span id="filename">Dockerfile</span><button id="copy">Copy</button></div><div id="filelist"></div><pre tabindex="0"><code>FROM php:8.6-fpm-bookworm AS backend
+RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends libpq-dev libzip-dev libicu-dev unzip \
+    &amp;&amp; docker-php-ext-install pdo_mysql pdo_pgsql intl zip bcmath \
+    &amp;&amp; rm -rf /var/lib/apt/lists/*
+WORKDIR /var/www/html
 COPY . .
-ENV NODE_ENV=production
-ENV PORT=3000
-EXPOSE 3000
-USER node
-CMD [&quot;npm&quot;, &quot;start&quot;]</code></pre>
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+ENV APP_ENV=production APP_DEBUG=0
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --no-plugins \
+    &amp;&amp; mkdir -p storage bootstrap/cache &amp;&amp; chown -R www-data:www-data storage bootstrap/cache
+EXPOSE 9000
+CMD [&quot;php-fpm&quot;]</code></pre>
 <div class="downloads"><button id="download" class="primary">Download file</button><button id="zip" class="secondary">Download ZIP</button></div><small id="status" role="status"></small></section></div>
-<div class="stacks"><strong>Stack guides</strong><a href="/stacks/laravel/">Laravel</a><a href="/stacks/wordpress/">WordPress</a><a href="/stacks/symfony/">Symfony</a><a href="/stacks/php/">PHP</a><a href="/stacks/rust/">Rust</a><a href="/stacks/go/">Go</a><a href="/stacks/lemp/">LEMP</a></div><section class="guide"><h2>Using your Dockerfile</h2><p>Place both files in the project root. Build with docker build -t my-app . and map the container port when you run it.</p><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a>
+<div class="stacks"><strong>Stack guides</strong><a href="/stacks/laravel/">Laravel</a><a href="/stacks/wordpress/">WordPress</a><a href="/stacks/symfony/">Symfony</a><a href="/stacks/php/">PHP</a><a href="/stacks/rust/">Rust</a><a href="/stacks/go/">Go</a><a href="/stacks/lemp/">LEMP</a><a href="/stacks/laravel-go/">Laravel Go</a><a href="/stacks/laravel-rust/">Laravel Rust</a><a href="/stacks/nextjs/">Next.js</a><a href="/stacks/nuxt/">Nuxt</a><a href="/stacks/react/">React</a><a href="/stacks/vue/">Vue</a><a href="/stacks/astro/">Astro</a><a href="/stacks/sveltekit/">SvelteKit</a><a href="/stacks/static-html/">Static HTML</a></div><section class="guide"><h2>Using your Dockerfile</h2><p>Place both files in the project root. Build with docker build -t my-app . and map the container port when you run it.</p><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a>
 <h2>Practical guide</h2><a href="/guides/nodejs-dockerfile/">How to Dockerize a Node.js App with npm</a><p>Start with a Node.js service that runs with npm start. The goal is to serve it on localhost port 8080 while it listens on port 3000 inside the container.</p>
 <h2>Common questions</h2><details><summary>Does EXPOSE publish a Docker port?</summary><p>EXPOSE documents the container port. Use docker run -p to publish it. For a host-only test, bind the published port to 127.0.0.1.</p></details><details><summary>What goes into the ZIP?</summary><p>The archive includes Dockerfile, .dockerignore and setup notes. For static HTML, put the built site under public/ and map container port 8080. Python expects app.py and requirements.txt. Go expects a main package at the module root.</p></details></section>
 <div class="others"><a href="/nginx-config-generator/"><svg class="symbol c1" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M14 0 25 6v12l-11 6-11-6V6Z"/><path d="M9 17V7l10 10V7" stroke="#101716" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Nginx Config Generator</a><a href="/github-actions-generator/"><svg class="symbol c2" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><circle cx="7" cy="6" r="4"/><circle cx="21" cy="6" r="4"/><circle cx="21" cy="19" r="4"/><path d="M11 6h6M7 10v5q0 4 4 4h6"/></g><path d="M6 4v4l3-2Z"/></svg>GitHub Actions Generator</a><a href="/production-checklist/"><svg class="symbol c3" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M4 4h5v2H5v15h15V6h-3V4h6v19H3V4zm6-3h6v5h-6Z"/><path d="m8 13 3 3 6-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Production Checklist</a><a href="/docker-compose-generator/"><svg class="symbol c4" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M14 1 1 7l13 6 13-6ZM1 12l13 6 13-6M1 17l13 6 13-6" stroke="currentColor" stroke-width="2" fill="none"/></svg>Docker Compose Generator</a></div></div></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

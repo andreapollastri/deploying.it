@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuxt CI and Deployment with Cipi | Deploying.it</title>
+<meta name="description" content="Build Nuxt with npm, verify .output/server/index.mjs and deploy the tested frontend through Cipi.">
+<link rel="canonical" href="https://deploying.it/stacks/nuxt/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/stacks/nuxt/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Nuxt CI and Deployment with Cipi">
+<meta property="og:description" content="Build Nuxt with npm, verify .output/server/index.mjs and deploy the tested frontend through Cipi.">
+<meta property="og:image" content="https://deploying.it/share/nuxt.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Nuxt CI and Deployment with Cipi. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nuxt CI and Deployment with Cipi">
+<meta name="twitter:description" content="Build Nuxt with npm, verify .output/server/index.mjs and deploy the tested frontend through Cipi.">
+<meta name="twitter:image" content="https://deploying.it/share/nuxt.png">
+<meta name="twitter:image:alt" content="Deploying.it — Nuxt CI and Deployment with Cipi. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/stacks/nuxt/#page",
+      "url": "https://deploying.it/stacks/nuxt/",
+      "name": "Nuxt CI and Deployment with Cipi",
+      "description": "Build Nuxt with npm, verify .output/server/index.mjs and deploy the tested frontend through Cipi.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/nuxt.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/stacks/nuxt/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/stacks/nuxt/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/stacks/nuxt/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docker Compose Generator",
+          "item": "https://deploying.it/docker-compose-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Nuxt CI and Deployment with Cipi",
+          "item": "https://deploying.it/stacks/nuxt/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/stacks/nuxt/#main",
+      "url": "https://deploying.it/stacks/nuxt/",
+      "name": "Nuxt CI and Deployment with Cipi",
+      "description": "Build Nuxt with npm, verify .output/server/index.mjs and deploy the tested frontend through Cipi.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/nuxt.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/stacks/nuxt/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Nuxt CI and Deployment with Cipi",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading">
+<div class="crumb"><a href="/">Home</a> / <a href="/docker-compose-generator/">Docker Compose Generator</a> / Nuxt</div>
+<h1>Nuxt CI and Deployment with Cipi</h1><p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>Build Nuxt with npm, verify .output/server/index.mjs and deploy the tested frontend through Cipi.</p>
+<h2>Generate files for Nuxt</h2><div class="stacks"><a href="/dockerfile-generator/#nuxt">Dockerfile Generator</a><a href="/nginx-config-generator/#nuxt">Nginx Config Generator</a><a href="/github-actions-generator/#nuxt">GitHub Actions Generator</a><a href="/docker-compose-generator/#nuxt">Docker Compose Generator</a></div>
+<h2>Prepare the application</h2><p>Commit package-lock.json and use the same Node major in development, Actions and Cipi. Use the Nitro Node preset. Keep server secrets out of public runtime configuration and request a server route as well as a page.</p>
+<h2>Connect the services</h2><p>Choose --node=ssr --framework=nuxt on the server. In GitHub, set the target branch and a health URL that returns 200. Cipi builds from Git, so provide build settings there too.</p>
+<h2>Verify the setup</h2><pre><code>npm ci
+npm run build
+test -s .output/server/index.mjs</code></pre><p>Open the browser on a fresh page and an existing session. Monitor HTTP errors and check that assets load from the new build. Only public values belong in client bundles.</p>
+<p><a href="https://cipi.sh/docs/node-apps">Read the official documentation</a></p>
+<aside><h2>Before you ship</h2><a href="/pipelines/">GitHub Actions pipeline library</a><a href="/guides/cipi-deployment/">Deploy to Cipi</a><a href="/guides/docker-compose-database/">Connect your app to a database</a><a href="/production-checklist/">Review the production checklist</a></aside></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>

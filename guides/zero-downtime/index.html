@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-Downtime Deployment Examples with Cipi | Deploying.it</title>
+<meta name="description" content="Use atomic releases and blue/green deployments for PHP, Go, Rust and frontend apps. Monitor HTTP availability in GitHub Actions and plan safe recovery.">
+<link rel="canonical" href="https://deploying.it/guides/zero-downtime/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Andrea Pollastri">
+<link rel="icon" href="/rocket.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/inter.woff2" crossorigin>
+
+<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://deploying.it/guides/zero-downtime/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Deploying.it">
+<meta property="og:title" content="Zero-Downtime Deployment Examples with Cipi">
+<meta property="og:description" content="Use atomic releases and blue/green deployments for PHP, Go, Rust and frontend apps. Monitor HTTP availability in GitHub Actions and plan safe recovery.">
+<meta property="og:image" content="https://deploying.it/share/zero-downtime.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Deploying.it — Zero-Downtime Deployment Examples with Cipi. A pixel art rocket against a starry sky.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zero-Downtime Deployment Examples with Cipi">
+<meta name="twitter:description" content="Use atomic releases and blue/green deployments for PHP, Go, Rust and frontend apps. Monitor HTTP availability in GitHub Actions and plan safe recovery.">
+<meta name="twitter:image" content="https://deploying.it/share/zero-downtime.png">
+<meta name="twitter:image:alt" content="Deploying.it — Zero-Downtime Deployment Examples with Cipi. A pixel art rocket against a starry sky.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://deploying.it/#website",
+      "url": "https://deploying.it/",
+      "name": "Deploying.it",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deploying.it/guides/zero-downtime/#page",
+      "url": "https://deploying.it/guides/zero-downtime/",
+      "name": "Zero-Downtime Deployment Examples with Cipi",
+      "description": "Use atomic releases and blue/green deployments for PHP, Go, Rust and frontend apps. Monitor HTTP availability in GitHub Actions and plan safe recovery.",
+      "isPartOf": {
+        "@id": "https://deploying.it/#website"
+      },
+      "inLanguage": "en",
+      "image": "https://deploying.it/share/zero-downtime.png",
+      "breadcrumb": {
+        "@id": "https://deploying.it/guides/zero-downtime/#breadcrumbs"
+      },
+      "mainEntity": {
+        "@id": "https://deploying.it/guides/zero-downtime/#main"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://deploying.it/guides/zero-downtime/#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://deploying.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GitHub Actions Generator",
+          "item": "https://deploying.it/github-actions-generator/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Zero-Downtime Deployment Examples with Cipi",
+          "item": "https://deploying.it/guides/zero-downtime/"
+        }
+      ]
+    },
+    {
+      "@id": "https://deploying.it/guides/zero-downtime/#main",
+      "url": "https://deploying.it/guides/zero-downtime/",
+      "name": "Zero-Downtime Deployment Examples with Cipi",
+      "description": "Use atomic releases and blue/green deployments for PHP, Go, Rust and frontend apps. Monitor HTTP availability in GitHub Actions and plan safe recovery.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Andrea Pollastri",
+        "url": "https://web.ap.it/",
+        "sameAs": "https://github.com/andreapollastri"
+      },
+      "image": "https://deploying.it/share/zero-downtime.png",
+      "mainEntityOfPage": {
+        "@id": "https://deploying.it/guides/zero-downtime/#page"
+      },
+      "@type": "TechArticle",
+      "headline": "Zero-Downtime Deployment Examples with Cipi",
+      "isAccessibleForFree": true
+    }
+  ]
+}</script>
+
+<script defer src="/nav.js"></script>
+</head><body><header><nav class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><div class="links" id="links"><a href="/#tools">Tools</a><a href="/pipelines/">Pipelines</a><a href="/guides/cipi-deployment/">Cipi</a><a href="/#guides">Guides</a><a href="/#faq">FAQ</a></div><a class="git" href="https://github.com/andreapollastri/deploying.it"><img width="19" height="19" src="/github.svg" alt="">GitHub</a><button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false">☰</button></nav></header><main><article class="wrap reading"><div class="crumb"><a href="/">Home</a> / <a href="/github-actions-generator/">GitHub Actions Generator</a> / Guide</div><h1>Zero-Downtime Deployment Examples with Cipi</h1>
+    <p class="byline">By <a href="https://web.ap.it">Andrea Pollastri</a></p><p>A deploy can pass CI and still interrupt a request. These examples pair a release strategy on the server with an external HTTP check in GitHub Actions. Use them on an already healthy staging app first.</p>
+<h2>Example 1 · Laravel PHP with an atomic switch</h2>
+<p><a href="/github-actions-generator/#zero-laravel">Open the Laravel PHP workflow</a>. Run PHP tests and Checkpoint before the deploy job. Cipi prepares a separate release and then updates the current release pointer. Keep uploaded files and environment settings shared across releases.</p>
+<pre><code>Before    current → releases/41
+Build     releases/42, current still serves 41
+Switch    current → releases/42
+Verify    GET /up, queue job, database read</code></pre>
+<p>For a column rename, add the new column first. Ship code that can read the previous format, backfill, and switch reads in a later release. Remove the old column only after the rollback window closes. A symlink switch cannot undo a destructive migration.</p>
+<h2>Example 2 · Symfony and WordPress</h2>
+<p><a href="/github-actions-generator/#zero-symfony">Symfony</a> validates the test container and runs PHPUnit. Use a release-based Symfony app on Cipi, warm the production cache and ensure Messenger workers drain cleanly. Test a live route that reads from the database.</p>
+<p><a href="/github-actions-generator/#zero-wordpress">WordPress</a> requires the Git release profile. Keep uploads persistent and test a permalink and media file after the release. A custom installation updated in place does not gain atomic releases by enabling the HTTP check.</p>
+<h2>Example 3 · Next.js and Nuxt blue/green</h2>
+<p>Choose the <a href="/github-actions-generator/#zero-nextjs">Next.js</a> or <a href="/github-actions-generator/#zero-nuxt">Nuxt</a> workflow. Keep Cipi’s SSR blue/green switch enabled. The current process continues serving while the new process starts on another port. Cipi moves traffic after readiness succeeds. Reserve memory for both processes and test existing browser sessions for missing assets.</p>
+<pre><code>Blue    serving traffic
+Green   boot → readiness succeeds
+Nginx   route new requests to green
+Blue    drain pending requests</code></pre>
+<h2>Example 4 · Laravel Go and Rust</h2>
+<p>Try <a href="/github-actions-generator/#zero-laravel-go">Laravel Go</a> or <a href="/github-actions-generator/#zero-laravel-rust">Laravel Rust</a>. Use the matching beta profile. Configure /up, compile the database driver and test storage access in both slots. Verify worker and scheduler behavior separately. An HTTP probe cannot detect duplicate jobs.</p>
+<h2>What the generated job measures</h2>
+<p>The job checks the current URL before sending any deploy request. It then samples the public endpoint every two seconds plus request time while polling the Cipi API. After completion, it repeats the request five more times. Any recorded failure turns the workflow red. Use a fast, uncached endpoint with an exact 200 response.</p>
+<p>Sampling cannot prove uninterrupted availability between requests, across regions or on long-lived connections. Compare the results with proxy logs, latency, error rates and a real user transaction. A temporary runner network error can also fail the check.</p>
+<h2>Recovery</h2>
+<p>Check which release is active before intervening. A build failure can leave the old release live. A failed sample may reflect a transient event. The workflow never rolls back blindly. If the new release is unhealthy and the previous release remains compatible, use the <a href="/guides/cipi-deployment/#recovery">Cipi recovery procedure</a>.</p>
+<p>See <a href="https://cipi.sh/docs/ci-pipelines">Cipi CI pipelines</a>, <a href="https://cipi.sh/docs/node-apps">Node switching</a> and <a href="https://cipi.sh/guides/zero-downtime-php-deploys">atomic deploys for custom PHP</a>.</p>
+
+    <a class="primary" href="/pipelines/">Explore all pipelines</a></article></main><footer><div class="wrap"><a class="brand" href="/"><img src="/rocket.svg" alt="" width="34" height="34"><span>deploying<span class="lime">.it</span></span></a><span>Made by <a href="https://web.ap.it">Andrea Pollastri</a></span><a href="https://github.com/andreapollastri"><img src="/github.svg" width="17" alt=""> Github</a></div></footer></body></html>
